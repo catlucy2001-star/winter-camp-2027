@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>冬令營報到與分組查詢</title>
+  <style>
+    :root {
+      --primary: #2e7d6b;
+      --primary-light: #e6f2ef;
+      --primary-dark: #1f594c;
+      --accent: #f4a261;
+      --bg: #f6f8f7;
+      --card-bg: #ffffff;
+      --text-main: #2b3432;
+      --text-muted: #6c7a77;
+      --border: #e0e7e5;
+      --success: #2a9d8f;
+      --success-bg: #e4f5f3;
+      --pending: #e76f51;
+      --pending-bg: #fdece8;
+      --radius: 14px;
+      --shadow: 0 4px 12px rgba(43, 52, 50, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 85px; /* 預留底部導覽列空間 */
+    }
+
+    /* 頂部標題列 */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 18px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .sync-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.2s;
+    }
+
+    .sync-btn:active {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* 主容器 */
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* 分頁區塊控制 */
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 卡片共用樣式 */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    /* 輸入框與搜尋列 */
+    .search-box {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 42px 14px 16px;
+      font-size: 1rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .clear-input {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #d8e0de;
+      color: #fff;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 狀態徽章 */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge-done {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-pending {
+      background: var(--pending-bg);
+      color: var(--pending);
+    }
+
+    /* 學員查詢結果卡片 */
+    .result-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 10px;
+    }
+
+    .student-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .info-box {
+      background: var(--primary-light);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .info-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .info-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    /* 工作人員報到列表 */
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .pill {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .staff-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: #fff;
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .staff-item.is-checked {
+      background: #fafcfb;
+      opacity: 0.85;
+    }
+
+    .staff-info h3 {
+      font-size: 1.1rem;
+      margin-bottom: 3px;
+    }
+
+    .staff-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .btn-checkin {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-width: 92px;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .btn-checkin:active {
+      transform: scale(0.96);
+    }
+
+    .btn-checkin:disabled {
+      background: #cfd8d6;
+      color: #6c7a77;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-checked-label {
+      background: var(--success-bg);
+      color: var(--success);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-width: 92px;
+      text-align: center;
+    }
+
+    /* 報到看板 */
+    .dashboard-hero {
+      text-align: center;
+      padding: 22px 18px;
+      background: linear-gradient(135deg, #ffffff, var(--primary-light));
+    }
+
+    .hero-title {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .hero-numbers {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .hero-numbers span {
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .hero-percent {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #dce7e4;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      width: 0%;
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    .auto-refresh-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .group-stat-card {
+      margin-bottom: 12px;
+    }
+
+    .group-stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .group-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .group-count {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+
+    .mini-track {
+      height: 8px;
+      background: #edf2f0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 6px;
+      transition: width 0.4s ease;
+    }
+
+    /* 底部固定分頁導覽列 (適合手機操作) */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      display: flex;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+      z-index: 100;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: none;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-icon {
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    /* 提示訊息與載入中 */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(31, 89, 76, 0.95);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .loader {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid var(--primary-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🏕️ 冬令營報到與查詢</h1>
+    <button class="sync-btn" id="manualRefreshBtn" onclick="fetchData(true)">
+      <span>↻</span> 更新資料
+    </button>
+  </header>
+
+  <div id="toast" class="toast">提示訊息</div>
+
+  <main>
+    <!-- 分頁 1：學員查詢 -->
+    <section id="tab-search" class="tab-content active">
+      <div class="search-box">
+        <input type="text" id="studentSearchInput" class="search-input" placeholder="請輸入學員姓名查詢..." autocomplete="off">
+        <button class="clear-input" id="clearStudentSearch" onclick="clearSearch('studentSearchInput', 'clearStudentSearch', renderSearchTab)">✕</button>
+      </div>
+      <div id="searchResultContainer">
+        <div class="empty-state">請在上方輸入學員姓名，即可查看組別與教室位置 ✨</div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：工作人員報到 -->
+    <section id="tab-staff" class="tab-content">
+      <div class="search-box">
+        <input type="text" id="staffSearchInput" class="search-input" placeholder="快速篩選姓名或組別..." autocomplete="off">
+        <button class="clear-input" id="clearStaffSearch" onclick="clearSearch('staffSearchInput', 'clearStaffSearch', renderStaffTab)">✕</button>
+      </div>
+      <div class="filter-pills">
+        <button class="pill active" data-filter="all" onclick="setStaffFilter('all', this)">全部名單</button>
+        <button class="pill" data-filter="pending" onclick="setStaffFilter('pending', this)">僅看未報到</button>
+        <button class="pill" data-filter="done" onclick="setStaffFilter('done', this)">已報到</button>
+      </div>
+      <div id="staffListContainer">
+        <div class="empty-state"><span class="loader"></span>資料載入中...</div>
+      </div>
+    </section>
+
+    <!-- 分頁 3：報到看板 -->
+    <section id="tab-dashboard" class="tab-content">
+      <div class="card dashboard-hero">
+        <div class="hero-title">目前總報到進度</div>
+        <div class="hero-numbers" id="dashTotalText">0 <span>/ 0 人</span></div>
+        <div class="hero-percent" id="dashPercentText">0%</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="dashProgressBar"></div>
+        </div>
+        <div class="auto-refresh-hint" id="lastUpdateText">每 30 秒自動更新・載入中...</div>
+      </div>
+
+      <h3 style="font-size: 1rem; margin: 18px 4px 10px; color: var(--text-muted);">各組別報到統計</h3>
+      <div id="groupStatsContainer">
+        <div class="empty-state"><span class="loader"></span>統計計算中...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部導覽列 -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('tab-search', this)">
+      <span class="nav-icon">🔍</span>
+      <span>學員查詢</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('tab-staff', this)">
+      <span class="nav-icon">✅</span>
+      <span>工作人員報到</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('tab-dashboard', this)">
+      <span class="nav-icon">📊</span>
+      <span>報到看板</span>
+    </button>
+  </nav>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyqq-QZXNgwGf6f8QW35AHtlsnjWK4anBPct1HYmFBiIpciMb1732YNhiL4WoJX1qqo/exec";
+
+    let studentsData = [];
+    let staffFilter = "all";
+    let autoRefreshTimer = null;
+    let isFetching = false;
+
+    // 初始化
+    document.addEventListener("DOMContentLoaded", () => {
+      bindSearchInputs();
+      fetchData(false);
+      startAutoRefresh();
+    });
+
+    // 綁定輸入框事件
+    function bindSearchInputs() {
+      const sInput = document.getElementById("studentSearchInput");
+      const sClear = document.getElementById("clearStudentSearch");
+      sInput.addEventListener("input", () => {
+        sClear.style.display = sInput.value ? "flex" : "none";
+        renderSearchTab();
+      });
+
+      const stInput = document.getElementById("staffSearchInput");
+      const stClear = document.getElementById("clearStaffSearch");
+      stInput.addEventListener("input", () => {
+        stClear.style.display = stInput.value ? "flex" : "none";
+        renderStaffTab();
+      });
+    }
+
+    function clearSearch(inputId, btnId, renderFn) {
+      const input = document.getElementById(inputId);
+      input.value = "";
+      document.getElementById(btnId).style.display = "none";
+      input.focus();
+      renderFn();
+    }
+
+    // 切換分頁
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btnEl.classList.add("active");
+
+      // 切換分頁時重新渲染該頁畫面
+      if (tabId === "tab-search") renderSearchTab();
+      if (tabId === "tab-staff") renderStaffTab();
+      if (tabId === "tab-dashboard") renderDashboardTab();
+    }
+
+    // 顯示 Toast 提示
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    // 判斷是否已報到（相容多種試算表欄位寫法）
+    function isCheckedIn(student) {
+      const val = String(student.status ?? student.checkedIn ?? student["報到狀態"] ?? "").trim();
+      return val === "已報到" || val === "TRUE" || val === "true" || val === "是" || val === "1" || val === "✓";
+    }
+
+    // 標準化資料欄位（相容中文或英文表頭）
+    function normalizeStudent(raw, index) {
+      return {
+        _index: index,
+        id: raw.id ?? raw.row ?? index + 2,
+        name: String(raw.name ?? raw["姓名"] ?? raw["學員姓名"] ?? "").trim(),
+        group: String(raw.group ?? raw["組別"] ?? raw["小隊"] ?? "未分組").trim(),
+        classroom: String(raw.classroom ?? raw["教室"] ?? raw["教室位置"] ?? "請洽服務台").trim(),
+        checked: isCheckedIn(raw)
+      };
+    }
+
+    // 讀取 API 資料 (GET)
+    async function fetchData(showNotify = false) {
+      if (isFetching) return;
+      isFetching = true;
+
+      try {
+        // 加上時間戳避免手機瀏覽器快取舊資料
+        const res = await fetch(`${API_URL}?t=${Date.now()}`);
+        if (!res.ok) throw new Error("網路回應異常");
+        const json = await res.json();
+
+        // 支援直接回傳陣列，或包在 data / students 屬性內的陣列
+        const list = Array.isArray(json) ? json : (json.data || json.students || []);
+        studentsData = list.map((item, idx) => normalizeStudent(item, idx)).filter(s => s.name !== "");
+
+        updateLastSyncTime();
+        renderAllTabs();
+
+        if (showNotify) showToast("✅ 資料已更新");
+      } catch (err) {
+        console.error("讀取失敗:", err);
+        if (showNotify) showToast("⚠️ 讀取失敗，請檢查網路或 API 設定");
+      } finally {
+        isFetching = false;
+      }
+    }
+
+    // 每 30 秒自動重新讀取資料
+    function startAutoRefresh() {
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      autoRefreshTimer = setInterval(() => {
+        fetchData(false);
+      }, 30000);
+    }
+
+    function updateLastSyncTime() {
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 8);
+      document.getElementById("lastUpdateText").textContent = `每 30 秒自動更新・最後同步 ${timeStr}`;
+    }
+
+    function renderAllTabs() {
+      renderSearchTab();
+      renderStaffTab();
+      renderDashboardTab();
+    }
+
+    // ==========================
+    // 1. 學員查詢渲染
+    // ==========================
+    function renderSearchTab() {
+      const keyword = document.getElementById("studentSearchInput").value.trim().toLowerCase();
+      const container = document.getElementById("searchResultContainer");
+
+      if (!keyword) {
+        container.innerHTML = `<div class="empty-state">請在上方輸入學員姓名，即可查看組別與教室位置 ✨</div>`;
+        return;
+      }
+
+      const matches = studentsData.filter(s => s.name.toLowerCase().includes(keyword));
+
+      if (matches.length === 0) {
+        container.innerHTML = `<div class="empty-state">找不到符合「${escapeHtml(keyword)}」的學員資料 🤔<br><small>請確認姓名是否正確，或洽詢現場服務台</small></div>`;
+        return;
+      }
+
+      container.innerHTML = matches.map(s => `
+        <div class="card result-item">
+          <div class="result-header">
+            <span class="student-name">${escapeHtml(s.name)}</span>
+            <span class="badge ${s.checked ? 'badge-done' : 'badge-pending'}">
+              ${s.checked ? '● 已報到' : '○ 尚未報到'}
+            </span>
+          </div>
+          <div class="info-grid">
+            <div class="info-box">
+              <div class="info-label">所屬組別</div>
+              <div class="info-value">${escapeHtml(s.group)}</div>
+            </div>
+            <div class="info-box">
+              <div class="info-label">教室位置</div>
+              <div class="info-value">${escapeHtml(s.classroom)}</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ==========================
+    // 2. 工作人員報到渲染與操作
+    // ==========================
+    function setStaffFilter(filter, btnEl) {
+      staffFilter = filter;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderStaffTab();
+    }
+
+    function renderStaffTab() {
+      const keyword = document.getElementById("staffSearchInput").value.trim().toLowerCase();
+      const container = document.getElementById("staffListContainer");
+
+      if (studentsData.length === 0) {
+        container.innerHTML = `<div class="empty-state">目前沒有學員名單資料</div>`;
+        return;
+      }
+
+      // 排序：未報到 (checked: false) 排在最前面
+      let sorted = [...studentsData].sort((a, b) => {
+        if (a.checked === b.checked) return a._index - b._index;
+        return a.checked ? 1 : -1;
+      });
+
+      // 狀態篩選
+      if (staffFilter === "pending") sorted = sorted.filter(s => !s.checked);
+      if (staffFilter === "done") sorted = sorted.filter(s => s.checked);
+
+      // 關鍵字篩選（支援姓名或組別）
+      if (keyword) {
+        sorted = sorted.filter(s =>
+          s.name.toLowerCase().includes(keyword) ||
+          s.group.toLowerCase().includes(keyword)
+        );
+      }
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<div class="empty-state">沒有符合條件的學員名單 🎉</div>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map(s => `
+        <div class="staff-item ${s.checked ? 'is-checked' : ''}">
+          <div class="staff-info">
+            <h3>${escapeHtml(s.name)}</h3>
+            <div class="staff-meta">${escapeHtml(s.group)} ・ ${escapeHtml(s.classroom)}</div>
+          </div>
+          <div>
+            ${s.checked
+              ? `<div class="btn-checked-label">✓ 已報到</div>`
+              : `<button class="btn-checkin" onclick="handleCheckIn('${escapeAttr(s.name)}', '${escapeAttr(s.group)}', ${s.id}, this)">確認報到</button>`
+            }
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 呼叫 POST API 執行報到
+    async function handleCheckIn(name, group, id, btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = "處理中...";
+
+      try {
+        // 使用 text/plain 避免 GAS 發生 CORS OPTIONS 預檢失敗
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            action: "checkin",
+            id: id,
+            name: name,
+            group: group,
+            status: "已報到"
+          })
+        });
+
+        if (!response.ok) throw new Error("伺服器錯誤");
+
+        // 樂觀更新本地狀態，讓畫面立即反應
+        const target = studentsData.find(s => s.name === name && s.group === group);
+        if (target) target.checked = true;
+        renderAllTabs();
+        showToast(`🎉 ${name} 報到成功！`);
+
+        // 背景向試算表重新同步最新資料確保一致
+        await fetchData(false);
+      } catch (err) {
+        console.error("報到失敗:", err);
+        showToast("❌ 報到失敗，請再試一次");
+        btnEl.disabled = false;
+        btnEl.textContent = "確認報到";
+      }
+    }
+
+    // ==========================
+    // 3. 報到看板渲染
+    // ==========================
+    function renderDashboardTab() {
+      const total = studentsData.length;
+      const checkedCount = studentsData.filter(s => s.checked).length;
+      const percent = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+
+      document.getElementById("dashTotalText").innerHTML = `${checkedCount} <span>/ ${total} 人</span>`;
+      document.getElementById("dashPercentText").textContent = `${percent}%`;
+      document.getElementById("dashProgressBar").style.width = `${percent}%`;
+
+      const groupContainer = document.getElementById("groupStatsContainer");
+      if (total === 0) {
+        groupContainer.innerHTML = `<div class="empty-state">尚無組別統計資料</div>`;
+        return;
+      }
+
+      // 依組別彙整應到與實到人數
+      const groupMap = {};
+      studentsData.forEach(s => {
+        if (!groupMap[s.group]) {
+          groupMap[s.group] = { total: 0, checked: 0 };
+        }
+        groupMap[s.group].total += 1;
+        if (s.checked) groupMap[s.group].checked += 1;
+      });
+
+      const groupNames = Object.keys(groupMap).sort();
+
+      groupContainer.innerHTML = groupNames.map(gName => {
+        const stat = groupMap[gName];
+        const gPercent = stat.total > 0 ? Math.round((stat.checked / stat.total) * 100) : 0;
+        return `
+          <div class="card group-stat-card">
+            <div class="group-stat-top">
+              <span class="group-name">${escapeHtml(gName)}</span>
+              <span class="group-count">實到 ${stat.checked} / 應到 ${stat.total} 人 (${gPercent}%)</span>
+            </div>
+            <div class="mini-track">
+              <div class="mini-fill" style="width: ${gPercent}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 防止 XSS 的跳脫函式
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, """);
+    }
+  </script>
+</body>
+</html>
