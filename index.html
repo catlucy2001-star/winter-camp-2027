@@ -1,882 +1,917 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>冬令營報到與分組查詢</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 百孝經冬令營 — 報名與報到一體化系統</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QR Code 生成與掃描套件 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <!-- Google Fonts 思源黑體與宋體 -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary: #2e7d6b;
-      --primary-light: #e6f2ef;
-      --primary-dark: #1f594c;
-      --accent: #f4a261;
-      --bg: #f6f8f7;
-      --card-bg: #ffffff;
-      --text-main: #2b3432;
-      --text-muted: #6c7a77;
-      --border: #e0e7e5;
-      --success: #2a9d8f;
-      --success-bg: #e4f5f3;
-      --pending: #e76f51;
-      --pending-bg: #fdece8;
-      --radius: 14px;
-      --shadow: 0 4px 12px rgba(43, 52, 50, 0.06);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
-      background-color: var(--bg);
-      color: var(--text-main);
-      line-height: 1.5;
-      padding-bottom: 85px; /* 預留底部導覽列空間 */
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FAF6F0;
+      color: #3E3228;
+      font-size: 17px; /* 長輩友善放大基礎字級 */
+      line-height: 1.65;
     }
-
-    /* 頂部標題列 */
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff;
-      padding: 18px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
     }
-
-    header h1 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
+    /* 避免 iOS 點擊輸入框自動放大 */
+    input, select, textarea {
+      font-size: 17px !important;
     }
-
-    .sync-btn {
-      background: rgba(255, 255, 255, 0.2);
-      border: none;
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      transition: background 0.2s;
-    }
-
-    .sync-btn:active {
-      background: rgba(255, 255, 255, 0.35);
-    }
-
-    /* 主容器 */
-    main {
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    /* 分頁區塊控制 */
-    .tab-content {
-      display: none;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* 卡片共用樣式 */
-    .card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-
-    /* 輸入框與搜尋列 */
-    .search-box {
-      position: relative;
-      margin-bottom: 16px;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 14px 42px 14px 16px;
-      font-size: 1rem;
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      background: #fff;
-      color: var(--text-main);
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .search-input:focus {
-      border-color: var(--primary);
-    }
-
-    .clear-input {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: #d8e0de;
-      color: #fff;
-      border: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      font-size: 14px;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* 狀態徽章 */
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .badge-done {
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    .badge-pending {
-      background: var(--pending-bg);
-      color: var(--pending);
-    }
-
-    /* 學員查詢結果卡片 */
-    .result-item {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .result-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px dashed var(--border);
-      padding-bottom: 10px;
-    }
-
-    .student-name {
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .info-box {
-      background: var(--primary-light);
-      padding: 10px 12px;
-      border-radius: 10px;
-    }
-
-    .info-label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-
-    .info-value {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-    }
-
-    /* 工作人員報到列表 */
-    .filter-pills {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
-    .pill {
-      padding: 6px 14px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .pill.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      font-weight: 600;
-    }
-
-    .staff-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      background: #fff;
-      border-radius: var(--radius);
-      margin-bottom: 10px;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-    }
-
-    .staff-item.is-checked {
-      background: #fafcfb;
-      opacity: 0.85;
-    }
-
-    .staff-info h3 {
-      font-size: 1.1rem;
-      margin-bottom: 3px;
-    }
-
-    .staff-meta {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .btn-checkin {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      min-width: 92px;
-      transition: transform 0.1s, background 0.2s;
-    }
-
-    .btn-checkin:active {
-      transform: scale(0.96);
-    }
-
-    .btn-checkin:disabled {
-      background: #cfd8d6;
-      color: #6c7a77;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn-checked-label {
-      background: var(--success-bg);
-      color: var(--success);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      min-width: 92px;
-      text-align: center;
-    }
-
-    /* 報到看板 */
-    .dashboard-hero {
-      text-align: center;
-      padding: 22px 18px;
-      background: linear-gradient(135deg, #ffffff, var(--primary-light));
-    }
-
-    .hero-title {
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .hero-numbers {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin-bottom: 4px;
-    }
-
-    .hero-numbers span {
-      font-size: 1.2rem;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    .hero-percent {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 14px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 14px;
-      background: #dce7e4;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--primary), var(--success));
-      width: 0%;
-      border-radius: 10px;
-      transition: width 0.5s ease;
-    }
-
-    .auto-refresh-hint {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 10px;
-    }
-
-    .group-stat-card {
-      margin-bottom: 12px;
-    }
-
-    .group-stat-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .group-name {
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-
-    .group-count {
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--primary-dark);
-    }
-
-    .mini-track {
-      height: 8px;
-      background: #edf2f0;
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .mini-fill {
-      height: 100%;
-      background: var(--success);
-      border-radius: 6px;
-      transition: width 0.4s ease;
-    }
-
-    /* 底部固定分頁導覽列 (適合手機操作) */
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #ffffff;
-      display: flex;
-      border-top: 1px solid var(--border);
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
-      z-index: 100;
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-
-    .nav-btn {
-      flex: 1;
-      border: none;
-      background: none;
-      padding: 10px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: color 0.2s;
-    }
-
-    .nav-btn.active {
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    .nav-icon {
-      font-size: 1.3rem;
-      line-height: 1;
-    }
-
-    /* 提示訊息與載入中 */
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    .toast {
-      position: fixed;
-      top: 72px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-20px);
-      background: rgba(31, 89, 76, 0.95);
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 25px;
-      font-size: 0.9rem;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.3s ease;
-      z-index: 200;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .loader {
-      display: inline-block;
-      width: 18px;
-      height: 18px;
-      border: 2.5px solid var(--primary-light);
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      vertical-align: middle;
-      margin-right: 6px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .card-warm {
+      background-color: #FFFFFF;
+      border: 1.5px solid #E6DCCD;
+      border-radius: 1.25rem;
+      box-shadow: 0 4px 14px rgba(92, 73, 56, 0.06);
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-  <header>
-    <h1>🏕️ 冬令營報到與查詢</h1>
-    <button class="sync-btn" id="manualRefreshBtn" onclick="fetchData(true)">
-      <span>↻</span> 更新資料
-    </button>
+  <!-- 頂部橫幅與標語（已修正對稱引號排版） -->
+  <header class="bg-[#EFE6D8] border-b border-[#DFD2BE] py-6 px-4 text-center">
+    <div class="max-w-3xl mx-auto">
+      <div class="inline-block bg-[#5C7457] text-white text-sm font-bold px-3.5 py-1 rounded-full mb-2">
+        2027/01/23（六）～ 01/24（日）｜01/22 工作人員場布日
+      </div>
+      <h1 id="camp-title" class="font-serif-tc text-2xl sm:text-3xl font-bold text-[#4A3728] tracking-wide">
+        2027 百孝經冬令營
+      </h1>
+      <p class="mt-2 text-lg sm:text-xl font-serif-tc text-[#7A5C43] font-semibold">
+        「孝，是從一個小小的關心開始。」🌱
+      </p>
+    </div>
   </header>
 
-  <div id="toast" class="toast">提示訊息</div>
-
-  <main>
-    <!-- 分頁 1：學員查詢 -->
-    <section id="tab-search" class="tab-content active">
-      <div class="search-box">
-        <input type="text" id="studentSearchInput" class="search-input" placeholder="請輸入學員姓名查詢..." autocomplete="off">
-        <button class="clear-input" id="clearStudentSearch" onclick="clearSearch('studentSearchInput', 'clearStudentSearch', renderSearchTab)">✕</button>
-      </div>
-      <div id="searchResultContainer">
-        <div class="empty-state">請在上方輸入學員姓名，即可查看組別與教室位置 ✨</div>
-      </div>
-    </section>
-
-    <!-- 分頁 2：工作人員報到 -->
-    <section id="tab-staff" class="tab-content">
-      <div class="search-box">
-        <input type="text" id="staffSearchInput" class="search-input" placeholder="快速篩選姓名或組別..." autocomplete="off">
-        <button class="clear-input" id="clearStaffSearch" onclick="clearSearch('staffSearchInput', 'clearStaffSearch', renderStaffTab)">✕</button>
-      </div>
-      <div class="filter-pills">
-        <button class="pill active" data-filter="all" onclick="setStaffFilter('all', this)">全部名單</button>
-        <button class="pill" data-filter="pending" onclick="setStaffFilter('pending', this)">僅看未報到</button>
-        <button class="pill" data-filter="done" onclick="setStaffFilter('done', this)">已報到</button>
-      </div>
-      <div id="staffListContainer">
-        <div class="empty-state"><span class="loader"></span>資料載入中...</div>
-      </div>
-    </section>
-
-    <!-- 分頁 3：報到看板 -->
-    <section id="tab-dashboard" class="tab-content">
-      <div class="card dashboard-hero">
-        <div class="hero-title">目前總報到進度</div>
-        <div class="hero-numbers" id="dashTotalText">0 <span>/ 0 人</span></div>
-        <div class="hero-percent" id="dashPercentText">0%</div>
-        <div class="progress-track">
-          <div class="progress-fill" id="dashProgressBar"></div>
-        </div>
-        <div class="auto-refresh-hint" id="lastUpdateText">每 30 秒自動更新・載入中...</div>
-      </div>
-
-      <h3 style="font-size: 1rem; margin: 18px 4px 10px; color: var(--text-muted);">各組別報到統計</h3>
-      <div id="groupStatsContainer">
-        <div class="empty-state"><span class="loader"></span>統計計算中...</div>
-      </div>
-    </section>
-  </main>
-
-  <!-- 底部導覽列 -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('tab-search', this)">
-      <span class="nav-icon">🔍</span>
-      <span>學員查詢</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('tab-staff', this)">
-      <span class="nav-icon">✅</span>
-      <span>工作人員報到</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('tab-dashboard', this)">
-      <span class="nav-icon">📊</span>
-      <span>報到看板</span>
-    </button>
+  <!-- 三大功能分頁導覽列 -->
+  <nav class="sticky top-0 z-30 bg-[#FAF6F0]/95 backdrop-blur border-b border-[#E6DCCD] px-3 py-2.5">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 gap-2">
+      <button onclick="switchTab('register')" id="tab-btn-register"
+        class="tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-[#5C7457] text-white shadow-sm">
+        📝 線上報名
+      </button>
+      <button onclick="switchTab('query')" id="tab-btn-query"
+        class="tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-white text-[#5C4938] border border-[#D8CBB8]">
+        🔍 查詢與QR碼
+      </button>
+      <button onclick="switchTab('staff')" id="tab-btn-staff"
+        class="tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-white text-[#5C4938] border border-[#D8CBB8]">
+        📋 現場報到
+      </button>
+    </div>
   </nav>
 
-  <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyqq-QZXNgwGf6f8QW35AHtlsnjWK4anBPct1HYmFBiIpciMb1732YNhiL4WoJX1qqo/exec";
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
 
-    let studentsData = [];
-    let staffFilter = "all";
-    let autoRefreshTimer = null;
-    let isFetching = false;
+    <!-- ================= 分頁 1：線上報名 ================= -->
+    <section id="section-register" class="space-y-6">
+      <!-- 繳費與飲食重要公告 -->
+      <div class="bg-[#FFF8EB] border-2 border-[#E5B96B] rounded-2xl p-5 space-y-2">
+        <h2 class="text-xl font-bold text-[#8A5A19] flex items-center gap-2">
+          📢 報名與繳費重要說明
+        </h2>
+        <p class="text-[#5C4326] font-medium">
+          1. <strong>各區統一收費：</strong>本營隊現場不收款，請向您的<strong>「所屬區域負責人」</strong>繳交報名費，由各區統一收齊後彙交冬令營大會。
+        </p>
+        <p class="text-[#5C4326] font-medium">
+          2. <strong>家庭收費上限：</strong>每人報名費 <strong>600 元</strong>；同一位「家庭代表人」全家人合計<strong>最高收費上限 2,000 元</strong>（系統自動分攤計算）。
+        </p>
+        <p class="text-[#5C4326] font-medium">
+          3. <strong>全程精緻蔬食：</strong>營隊全程提供素食餐點，若有食物過敏或特殊隨身用藥，請於下方務必填寫。
+        </p>
+      </div>
 
-    // 初始化
-    document.addEventListener("DOMContentLoaded", () => {
-      bindSearchInputs();
-      fetchData(false);
-      startAutoRefresh();
-    });
+      <!-- 報名表單卡片 -->
+      <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="card-warm p-5 sm:p-7 space-y-6">
+        <div class="border-b border-[#EFE6D8] pb-3">
+          <h2 class="text-2xl font-serif-tc font-bold text-[#4A3728]">一起，種下孝的種子</h2>
+          <p class="text-base text-[#7D6B5D] mt-1">每位家人皆需填寫一份（含工作人員），送出後可一鍵接續新增同家庭成員。</p>
+        </div>
 
-    // 綁定輸入框事件
-    function bindSearchInputs() {
-      const sInput = document.getElementById("studentSearchInput");
-      const sClear = document.getElementById("clearStudentSearch");
-      sInput.addEventListener("input", () => {
-        sClear.style.display = sInput.value ? "flex" : "none";
-        renderSearchTab();
-      });
+        <!-- 區塊 01：家庭與參與身分 -->
+        <div class="space-y-4">
+          <h3 class="text-xl font-bold text-[#5C7457] border-l-4 border-[#5C7457] pl-3">01. 家庭與參與資訊</h3>
 
-      const stInput = document.getElementById("staffSearchInput");
-      const stClear = document.getElementById("clearStaffSearch");
-      stInput.addEventListener("input", () => {
-        stClear.style.display = stInput.value ? "flex" : "none";
-        renderStaffTab();
-      });
-    }
-
-    function clearSearch(inputId, btnId, renderFn) {
-      const input = document.getElementById(inputId);
-      input.value = "";
-      document.getElementById(btnId).style.display = "none";
-      input.focus();
-      renderFn();
-    }
-
-    // 切換分頁
-    function switchTab(tabId, btnEl) {
-      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
-      document.getElementById(tabId).classList.add("active");
-      btnEl.classList.add("active");
-
-      // 切換分頁時重新渲染該頁畫面
-      if (tabId === "tab-search") renderSearchTab();
-      if (tabId === "tab-staff") renderStaffTab();
-      if (tabId === "tab-dashboard") renderDashboardTab();
-    }
-
-    // 顯示 Toast 提示
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2600);
-    }
-
-    // 判斷是否已報到（相容多種試算表欄位寫法）
-    function isCheckedIn(student) {
-      const val = String(student.status ?? student.checkedIn ?? student["報到狀態"] ?? "").trim();
-      return val === "已報到" || val === "TRUE" || val === "true" || val === "是" || val === "1" || val === "✓";
-    }
-
-    // 標準化資料欄位（相容中文或英文表頭）
-    function normalizeStudent(raw, index) {
-      return {
-        _index: index,
-        id: raw.id ?? raw.row ?? index + 2,
-        name: String(raw.name ?? raw["姓名"] ?? raw["學員姓名"] ?? "").trim(),
-        group: String(raw.group ?? raw["組別"] ?? raw["小隊"] ?? "未分組").trim(),
-        classroom: String(raw.classroom ?? raw["教室"] ?? raw["教室位置"] ?? "請洽服務台").trim(),
-        checked: isCheckedIn(raw)
-      };
-    }
-
-    // 讀取 API 資料 (GET)
-    async function fetchData(showNotify = false) {
-      if (isFetching) return;
-      isFetching = true;
-
-      try {
-        // 加上時間戳避免手機瀏覽器快取舊資料
-        const res = await fetch(`${API_URL}?t=${Date.now()}`);
-        if (!res.ok) throw new Error("網路回應異常");
-        const json = await res.json();
-
-        // 支援直接回傳陣列，或包在 data / students 屬性內的陣列
-        const list = Array.isArray(json) ? json : (json.data || json.students || []);
-        studentsData = list.map((item, idx) => normalizeStudent(item, idx)).filter(s => s.name !== "");
-
-        updateLastSyncTime();
-        renderAllTabs();
-
-        if (showNotify) showToast("✅ 資料已更新");
-      } catch (err) {
-        console.error("讀取失敗:", err);
-        if (showNotify) showToast("⚠️ 讀取失敗，請檢查網路或 API 設定");
-      } finally {
-        isFetching = false;
-      }
-    }
-
-    // 每 30 秒自動重新讀取資料
-    function startAutoRefresh() {
-      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
-      autoRefreshTimer = setInterval(() => {
-        fetchData(false);
-      }, 30000);
-    }
-
-    function updateLastSyncTime() {
-      const now = new Date();
-      const timeStr = now.toTimeString().slice(0, 8);
-      document.getElementById("lastUpdateText").textContent = `每 30 秒自動更新・最後同步 ${timeStr}`;
-    }
-
-    function renderAllTabs() {
-      renderSearchTab();
-      renderStaffTab();
-      renderDashboardTab();
-    }
-
-    // ==========================
-    // 1. 學員查詢渲染
-    // ==========================
-    function renderSearchTab() {
-      const keyword = document.getElementById("studentSearchInput").value.trim().toLowerCase();
-      const container = document.getElementById("searchResultContainer");
-
-      if (!keyword) {
-        container.innerHTML = `<div class="empty-state">請在上方輸入學員姓名，即可查看組別與教室位置 ✨</div>`;
-        return;
-      }
-
-      const matches = studentsData.filter(s => s.name.toLowerCase().includes(keyword));
-
-      if (matches.length === 0) {
-        container.innerHTML = `<div class="empty-state">找不到符合「${escapeHtml(keyword)}」的學員資料 🤔<br><small>請確認姓名是否正確，或洽詢現場服務台</small></div>`;
-        return;
-      }
-
-      container.innerHTML = matches.map(s => `
-        <div class="card result-item">
-          <div class="result-header">
-            <span class="student-name">${escapeHtml(s.name)}</span>
-            <span class="badge ${s.checked ? 'badge-done' : 'badge-pending'}">
-              ${s.checked ? '● 已報到' : '○ 尚未報到'}
-            </span>
-          </div>
-          <div class="info-grid">
-            <div class="info-box">
-              <div class="info-label">所屬組別</div>
-              <div class="info-value">${escapeHtml(s.group)}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold mb-1.5">家庭代表人姓名 <span class="text-red-600">*</span></label>
+              <input type="text" id="reg-familyRep" required placeholder="例如：陳大明"
+                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 focus:outline-none focus:border-[#5C7457]" />
+              <p class="text-sm text-[#7D6B5D] mt-1">全家人請填寫同一人，享家庭 2,000 元上限與齊家表揚統計。</p>
             </div>
-            <div class="info-box">
-              <div class="info-label">教室位置</div>
-              <div class="info-value">${escapeHtml(s.classroom)}</div>
+
+            <div>
+              <label class="block font-bold mb-1.5">所屬區域（共10區） <span class="text-red-600">*</span></label>
+              <select id="reg-region" required
+                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 bg-white focus:outline-none focus:border-[#5C7457]">
+                <option value="">請選擇所屬區域...</option>
+                <option value="雙溪">雙溪</option>
+                <option value="松山">松山</option>
+                <option value="萬華">萬華</option>
+                <option value="士林">士林</option>
+                <option value="樹林">樹林</option>
+                <option value="板橋">板橋</option>
+                <option value="三重">三重</option>
+                <option value="新店">新店</option>
+                <option value="林口">林口</option>
+                <option value="中南區">中南區</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div>
+              <label class="block font-bold mb-1.5">參與身分 <span class="text-red-600">*</span></label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="role-student-btn" onclick="setRole('學員')"
+                  class="py-3 rounded-xl font-bold border-2 border-[#5C7457] bg-[#5C7457] text-white">
+                  🎒 學員
+                </button>
+                <button type="button" id="role-staff-btn" onclick="setRole('工作人員')"
+                  class="py-3 rounded-xl font-bold border-2 border-[#D4C5B0] bg-white text-[#5C4938]">
+                  🤝 工作人員
+                </button>
+              </div>
+              <input type="hidden" id="reg-role" value="學員" />
+            </div>
+
+            <div>
+              <label id="group-label" class="block font-bold mb-1.5">營隊組別 <span class="text-red-600">*</span></label>
+              <select id="reg-group" required
+                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 bg-white focus:outline-none focus:border-[#5C7457]">
+                <!-- 由 JS 動態填入選項 -->
+              </select>
             </div>
           </div>
         </div>
-      `).join("");
-    }
 
-    // ==========================
-    // 2. 工作人員報到渲染與操作
-    // ==========================
-    function setStaffFilter(filter, btnEl) {
-      staffFilter = filter;
-      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
-      btnEl.classList.add("active");
-      renderStaffTab();
-    }
+        <!-- 區塊 02：個人基本與團保資料 -->
+        <div class="space-y-4 pt-2 border-t border-[#EFE6D8]">
+          <h3 class="text-xl font-bold text-[#5C7457] border-l-4 border-[#5C7457] pl-3">02. 個人與團體保險資料</h3>
 
-    function renderStaffTab() {
-      const keyword = document.getElementById("staffSearchInput").value.trim().toLowerCase();
-      const container = document.getElementById("staffListContainer");
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block font-bold mb-1.5">學員 / 人員姓名 <span class="text-red-600">*</span></label>
+              <input type="text" id="reg-name" required placeholder="請輸入真實姓名"
+                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1.5">性別 <span class="text-red-600">*</span></label>
+              <select id="reg-gender" required class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 bg-white">
+                <option value="">請選擇...</option>
+                <option value="男">男</option>
+                <option value="女">女</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1.5">年級 / 身分</label>
+              <input type="text" id="reg-grade" placeholder="如：小三、國二、大一"
+                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+            </div>
+          </div>
 
-      if (studentsData.length === 0) {
-        container.innerHTML = `<div class="empty-state">目前沒有學員名單資料</div>`;
-        return;
-      }
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold mb-1.5">出生年月日（團保必填） <span class="text-red-600">*</span></label>
+              <input type="date" id="reg-birthday" required
+                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1.5">身分證字號（團保必填） <span class="text-red-600">*</span></label>
+              <input type="text" id="reg-idNumber" required maxlength="10" placeholder="例如：A123456789"
+                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 uppercase" />
+              <p class="text-sm text-[#5C7457] mt-1">🔒 僅供團體保險造冊，對外查詢與各區表格完全隱藏。</p>
+            </div>
+          </div>
+        </div>
 
-      // 排序：未報到 (checked: false) 排在最前面
-      let sorted = [...studentsData].sort((a, b) => {
-        if (a.checked === b.checked) return a._index - b._index;
-        return a.checked ? 1 : -1;
-      });
+        <!-- 區塊 03：聯絡人與健康備註 -->
+        <div class="space-y-4 pt-2 border-t border-[#EFE6D8]">
+          <h3 class="text-xl font-bold text-[#5C7457] border-l-4 border-[#5C7457] pl-3">03. 聯絡方式與健康提醒</h3>
 
-      // 狀態篩選
-      if (staffFilter === "pending") sorted = sorted.filter(s => !s.checked);
-      if (staffFilter === "done") sorted = sorted.filter(s => s.checked);
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold mb-1.5">家長 / 主要聯絡人姓名 <span class="text-red-600">*</span></label>
+              <input type="text" id="reg-parentName" required placeholder="請輸入聯絡人姓名"
+                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1.5">聯絡手機 <span class="text-red-600">*</span></label>
+              <input type="tel" id="reg-phone" required maxlength="10" placeholder="0912345678"
+                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1.5">介紹人姓名 <span class="text-red-600">*</span></label>
+              <input type="text" id="reg-referrerName" required placeholder="請輸入引薦人姓名"
+                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1.5">介紹人電話 <span class="text-red-600">*</span></label>
+              <input type="tel" id="reg-referrerPhone" required placeholder="請輸入引薦人電話"
+                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+            </div>
+          </div>
 
-      // 關鍵字篩選（支援姓名或組別）
-      if (keyword) {
-        sorted = sorted.filter(s =>
-          s.name.toLowerCase().includes(keyword) ||
-          s.group.toLowerCase().includes(keyword)
-        );
-      }
+          <div>
+            <label class="block font-bold mb-1.5">飲食與環境過敏原 <span class="text-red-600">*</span></label>
+            <input type="text" id="reg-allergy" required value="無" placeholder="無則填「無」，若有花生、堅果、芒果、蠶豆症請註明"
+              class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+          </div>
 
-      if (sorted.length === 0) {
-        container.innerHTML = `<div class="empty-state">沒有符合條件的學員名單 🎉</div>`;
-        return;
-      }
+          <div>
+            <label class="block font-bold mb-1.5">特殊健康與隨身用藥提醒（選填）</label>
+            <textarea id="reg-medicalNote" rows="2" placeholder="若有過動(ADHD)、氣喘等需定時服藥，或需服務組隊輔特別留意事項請填寫"
+              class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3"></textarea>
+          </div>
+        </div>
 
-      container.innerHTML = sorted.map(s => `
-        <div class="staff-item ${s.checked ? 'is-checked' : ''}">
-          <div class="staff-info">
-            <h3>${escapeHtml(s.name)}</h3>
-            <div class="staff-meta">${escapeHtml(s.group)} ・ ${escapeHtml(s.classroom)}</div>
+        <button type="submit" id="submit-reg-btn"
+          class="w-full bg-[#5C7457] hover:bg-[#4A5F46] text-white font-bold text-xl py-4 rounded-2xl shadow-md transition">
+          ✓ 確認送出報名，產生報到 QR Code
+        </button>
+      </form>
+
+      <!-- 報名成功結果卡片（預設隱藏） -->
+      <div id="register-success-card" class="hidden card-warm p-6 sm:p-8 space-y-6 border-2 border-[#5C7457]">
+        <div class="text-center space-y-2">
+          <div class="inline-block bg-[#E8F3E6] text-[#3E6637] font-bold px-4 py-1.5 rounded-full text-lg">
+            🎉 報名資料已成功寫入！
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-[#3E3228]" id="succ-name">王小明</h2>
+          <p class="text-lg text-[#6B5B4D]">
+            報名編號：<strong class="text-[#5C7457]" id="succ-regId">WC001</strong> ｜
+            組別：<strong id="succ-group">國小-小初</strong> ｜
+            區域：<strong id="succ-region">板橋</strong>
+          </p>
+          <p class="text-lg font-bold text-[#9A5B13]">
+            本位成員試算應繳金額：NT$ <span id="succ-fee">600</span> 元（請向所屬區域負責人繳交）
+          </p>
+        </div>
+
+        <!-- QR Code 與大白話操作指引 -->
+        <div class="bg-[#FAF6F0] border-2 border-dashed border-[#C7B49B] rounded-2xl p-5 flex flex-col items-center text-center space-y-3">
+          <div id="succ-qrcode" class="bg-white p-3 rounded-xl shadow-sm"></div>
+          <div class="bg-[#FFF4E0] border border-[#E5B96B] rounded-xl p-4 text-left w-full">
+            <p class="font-bold text-[#8A5A19] text-lg">📱 【報到使用說明】這張是您的電子入場券</p>
+            <p class="text-[#5C4326] mt-1">
+              1. 請直接將此畫面<strong>截圖存進手機相簿</strong>。<br>
+              2. 報到當天抵達現場時，<strong>不需要自己掃描</strong>，只要把手機上的這個條碼<strong>亮給工作人員掃描</strong>，1 秒就能完成全家報到！
+            </p>
+          </div>
+        </div>
+
+        <!-- 專屬分齡行前通知卡 -->
+        <div class="bg-[#F2F7F1] border border-[#C3D9BF] rounded-2xl p-5 space-y-2">
+          <h3 class="text-xl font-bold text-[#3E6637]">🎒 專屬行前報到提醒</h3>
+          <p class="text-[#3E3228]" id="succ-notice-common"></p>
+          <p class="text-[#2D4F27] font-bold" id="succ-notice-specific"></p>
+        </div>
+
+        <!-- 貼心按鈕：繼續新增同家庭成員 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <button type="button" onclick="continueSameFamily()"
+            class="bg-[#D98A2B] hover:bg-[#C2781F] text-white font-bold text-lg py-4 px-4 rounded-2xl shadow transition">
+            ＋ 繼續為同家庭成員報名
+          </button>
+          <button type="button" onclick="switchTab('query')"
+            class="bg-white hover:bg-[#F5EFE6] text-[#4A3728] border-2 border-[#C7B49B] font-bold text-lg py-4 px-4 rounded-2xl transition">
+            🔍 查看全家人報名狀態
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 分頁 2：報名與分組查詢 ================= -->
+    <section id="section-query" class="hidden space-y-6">
+      <div class="card-warm p-6 space-y-4">
+        <h2 class="text-2xl font-serif-tc font-bold text-[#4A3728]">🔍 家庭報名、分組與入場 QR 碼查詢</h2>
+        <p class="text-[#6B5B4D]">輸入任一位家人姓名（或家庭代表人）及聯絡手機末三碼，即可一次查看全家人狀態（身分證與生日已嚴格隱藏保護）。</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-bold mb-1">學員或家庭代表人姓名</label>
+            <input type="text" id="query-name" placeholder="請輸入姓名"
+              class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
           </div>
           <div>
-            ${s.checked
-              ? `<div class="btn-checked-label">✓ 已報到</div>`
-              : `<button class="btn-checkin" onclick="handleCheckIn('${escapeAttr(s.name)}', '${escapeAttr(s.group)}', ${s.id}, this)">確認報到</button>`
-            }
+            <label class="block font-bold mb-1">聯絡手機末三碼</label>
+            <input type="tel" id="query-phone3" maxlength="3" placeholder="例如：678"
+              class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
           </div>
         </div>
-      `).join("");
-    }
 
-    // 呼叫 POST API 執行報到
-    async function handleCheckIn(name, group, id, btnEl) {
-      btnEl.disabled = true;
-      btnEl.textContent = "處理中...";
+        <button type="button" onclick="handleQuery()" id="query-btn"
+          class="w-full bg-[#5C7457] hover:bg-[#4A5F46] text-white font-bold text-xl py-3.5 rounded-2xl shadow transition">
+          立即查詢全家人資料
+        </button>
+      </div>
 
+      <!-- 查詢結果顯示區 -->
+      <div id="query-result-area" class="space-y-4"></div>
+    </section>
+
+    <!-- ================= 分頁 3：工作人員現場報到戰情室 ================= -->
+    <section id="section-staff" class="hidden space-y-6">
+      <!-- 通行碼登入框 -->
+      <div id="staff-login-box" class="card-warm p-6 sm:p-8 max-w-md mx-auto text-center space-y-4">
+        <h2 class="text-2xl font-bold text-[#4A3728]">🔐 工作人員報到專區</h2>
+        <p class="text-[#6B5B4D]">請輸入工作人員報到通行碼以進入戰情看板與掃碼系統</p>
+        <input type="password" id="staff-passcode" placeholder="請輸入通行碼"
+          class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 text-center text-xl tracking-widest" />
+        <button type="button" onclick="loginStaff()"
+          class="w-full bg-[#5C7457] text-white font-bold text-xl py-3.5 rounded-2xl shadow">
+          解鎖進入報到系統
+        </button>
+      </div>
+
+      <!-- 戰情儀表板主畫面（驗證通過後顯示） -->
+      <div id="staff-dashboard" class="hidden space-y-6">
+        <!-- 日期模式切換器 -->
+        <div class="card-warm p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-lg text-[#4A3728]">📅 選擇報到／打卡日期模式：</span>
+            <button type="button" onclick="refreshStaffData()" class="text-sm bg-[#EFE6D8] px-3 py-1.5 rounded-lg font-bold">
+              🔄 重新整理數據
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="setCheckinMode('day0')" id="mode-day0"
+              class="mode-btn py-3 px-3 rounded-xl font-bold border border-[#D4C5B0] bg-white">
+              🛠️ 1/22(五) 場布志工打卡
+            </button>
+            <button type="button" onclick="setCheckinMode('day1')" id="mode-day1"
+              class="mode-btn py-3 px-3 rounded-xl font-bold border-2 border-[#5C7457] bg-[#5C7457] text-white">
+              ☀️ 1/23(六) 第一天報到
+            </button>
+            <button type="button" onclick="setCheckinMode('day2')" id="mode-day2"
+              class="mode-btn py-3 px-3 rounded-xl font-bold border border-[#D4C5B0] bg-white">
+              🌤️ 1/24(日) 第二天報到
+            </button>
+          </div>
+        </div>
+
+        <!-- 頂部總報到率大看板 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="staff-summary-cards"></div>
+
+        <!-- 各班獨立實到比例小框框 -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-bold text-[#4A3728]">📊 各班／各組實到比例（點擊框框篩選名單）</h3>
+            <button type="button" onclick="filterByGroup('ALL')" class="text-sm text-[#5C7457] font-bold underline">顯示全部</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="group-boxes-grid"></div>
+        </div>
+
+        <!-- 掃描 QR Code 與搜尋報到區 -->
+        <div class="card-warm p-5 space-y-4">
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="toggleQrScanner()" id="qr-scan-toggle-btn"
+              class="flex-1 bg-[#D98A2B] hover:bg-[#C2781F] text-white font-bold text-lg py-3 px-4 rounded-xl shadow">
+              📷 開啟相機掃描報到 QR Code
+            </button>
+          </div>
+
+          <!-- 相機掃描畫面容器 -->
+          <div id="qr-reader-container" class="hidden border-2 border-[#D98A2B] rounded-xl overflow-hidden bg-black">
+            <div id="qr-reader" class="w-full"></div>
+            <button type="button" onclick="stopQrScanner()" class="w-full bg-red-600 text-white py-2.5 font-bold">
+              關閉相機
+            </button>
+          </div>
+
+          <!-- 搜尋與已到/未到篩選 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="staff-search" oninput="renderStaffList()" placeholder="🔍 搜姓名、家庭代表、編號、小隊..."
+              class="sm:col-span-2 rounded-xl border border-[#D4C5B0] px-4 py-3" />
+            <select id="staff-status-filter" onchange="renderStaffList()"
+              class="rounded-xl border border-[#D4C5B0] px-4 py-3 bg-white font-bold">
+              <option value="ALL">全部名單</option>
+              <option value="UNCHECKED">⏳ 只看未報到</option>
+              <option value="CHECKED">✅ 只看已報到</option>
+            </select>
+          </div>
+
+          <!-- 名單列表 -->
+          <div id="staff-member-list" class="space-y-3 pt-2"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center py-6 text-sm text-[#8C7A6B]">
+    2027 百孝經冬令營籌備團隊 ｜ 資料全程加密保護
+  </footer>
+
+  <script>
+    // ==========================================
+    // 系統設定常數（未來複製到 2027 夏令營只需改這裡與試算表設定頁）
+    // ==========================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbxBKW4RxCfCBpLem-TxRjeV5vEJKd3ieIwwEmPzEtJfWAy-C8d2miy4w0DU1PuzolQQ/exec";
+
+    const STUDENT_GROUPS = ["幼幼", "國小-小初", "國小-小高", "學青（國高中大專）", "社青"];
+    const STAFF_GROUPS = ["點傳師", "助理", "執秘", "班長", "副班長", "人事", "文宣", "大事紀", "服務", "活動", "總務", "機動", "待人事安排"];
+
+    let staffPasscode = "";
+    let allParticipants = [];
+    let currentCheckinMode = "day1"; // 'day0' | 'day1' | 'day2'
+    let selectedGroupFilter = "ALL";
+    let html5QrCode = null;
+
+    // 初始化
+    window.addEventListener("DOMContentLoaded", () => {
+      setRole("學員");
+      loadPublicConfig();
+    });
+
+    async function loadPublicConfig() {
       try {
-        // 使用 text/plain 避免 GAS 發生 CORS OPTIONS 預檢失敗
-        const response = await fetch(API_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-          },
-          body: JSON.stringify({
-            action: "checkin",
-            id: id,
-            name: name,
-            group: group,
-            status: "已報到"
-          })
-        });
-
-        if (!response.ok) throw new Error("伺服器錯誤");
-
-        // 樂觀更新本地狀態，讓畫面立即反應
-        const target = studentsData.find(s => s.name === name && s.group === group);
-        if (target) target.checked = true;
-        renderAllTabs();
-        showToast(`🎉 ${name} 報到成功！`);
-
-        // 背景向試算表重新同步最新資料確保一致
-        await fetchData(false);
-      } catch (err) {
-        console.error("報到失敗:", err);
-        showToast("❌ 報到失敗，請再試一次");
-        btnEl.disabled = false;
-        btnEl.textContent = "確認報到";
+        const res = await fetch(`${API_URL}?action=getConfig`);
+        const json = await res.json();
+        if (json.status === "success" && json.data["營隊名稱"]) {
+          document.getElementById("camp-title").textContent = json.data["營隊名稱"];
+          document.title = `${json.data["營隊名稱"]} — 報名與報到系統`;
+        }
+      } catch (e) {
+        console.warn("讀取設定略過", e);
       }
     }
 
-    // ==========================
-    // 3. 報到看板渲染
-    // ==========================
-    function renderDashboardTab() {
-      const total = studentsData.length;
-      const checkedCount = studentsData.filter(s => s.checked).length;
-      const percent = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+    // 切換三大主分頁
+    function switchTab(tab) {
+      ["register", "query", "staff"].forEach(t => {
+        document.getElementById(`section-${t}`).classList.add("hidden");
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = "tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-white text-[#5C4938] border border-[#D8CBB8]";
+      });
+      document.getElementById(`section-${tab}`).classList.remove("hidden");
+      document.getElementById(`tab-btn-${tab}`).className = "tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-[#5C7457] text-white shadow-sm";
+      if (tab !== "staff") stopQrScanner();
+    }
 
-      document.getElementById("dashTotalText").innerHTML = `${checkedCount} <span>/ ${total} 人</span>`;
-      document.getElementById("dashPercentText").textContent = `${percent}%`;
-      document.getElementById("dashProgressBar").style.width = `${percent}%`;
+    // 切換「學員」與「工作人員」動態組別選單
+    function setRole(role) {
+      document.getElementById("reg-role").value = role;
+      const stuBtn = document.getElementById("role-student-btn");
+      const stfBtn = document.getElementById("role-staff-btn");
+      const select = document.getElementById("reg-group");
+      const label = document.getElementById("group-label");
 
-      const groupContainer = document.getElementById("groupStatsContainer");
-      if (total === 0) {
-        groupContainer.innerHTML = `<div class="empty-state">尚無組別統計資料</div>`;
+      if (role === "學員") {
+        stuBtn.className = "py-3 rounded-xl font-bold border-2 border-[#5C7457] bg-[#5C7457] text-white";
+        stfBtn.className = "py-3 rounded-xl font-bold border-2 border-[#D4C5B0] bg-white text-[#5C4938]";
+        label.innerHTML = '營隊組別 <span class="text-red-600">*</span>';
+        select.innerHTML = '<option value="">請選擇營隊組別...</option>' +
+          STUDENT_GROUPS.map(g => `<option value="${g}">${g}</option>`).join("");
+      } else {
+        stfBtn.className = "py-3 rounded-xl font-bold border-2 border-[#5C7457] bg-[#5C7457] text-white";
+        stuBtn.className = "py-3 rounded-xl font-bold border-2 border-[#D4C5B0] bg-white text-[#5C4938]";
+        label.innerHTML = '工作人員組別（13組） <span class="text-red-600">*</span>';
+        select.innerHTML = '<option value="">請選擇工作組別...</option>' +
+          STAFF_GROUPS.map(g => `<option value="${g}">${g}</option>`).join("");
+      }
+    }
+
+    // 送出報名表單
+    async function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const idVal = document.getElementById("reg-idNumber").value.trim().toUpperCase();
+      if (!/^[A-Z][1289]\d{8}$/.test(idVal)) {
+        alert("身分證字號格式不正確（請輸入 1 碼英文字母＋9 碼數字），因涉及團體保險請務必確認！");
         return;
       }
 
-      // 依組別彙整應到與實到人數
-      const groupMap = {};
-      studentsData.forEach(s => {
-        if (!groupMap[s.group]) {
-          groupMap[s.group] = { total: 0, checked: 0 };
+      const btn = document.getElementById("submit-reg-btn");
+      btn.disabled = true;
+      btn.textContent = "⏳ 資料加密傳送中，請稍候...";
+
+      const payload = {
+        action: "register",
+        data: {
+          familyRep: document.getElementById("reg-familyRep").value.trim(),
+          region: document.getElementById("reg-region").value,
+          role: document.getElementById("reg-role").value,
+          group: document.getElementById("reg-group").value,
+          name: document.getElementById("reg-name").value.trim(),
+          gender: document.getElementById("reg-gender").value,
+          grade: document.getElementById("reg-grade").value.trim(),
+          birthday: document.getElementById("reg-birthday").value,
+          idNumber: idVal,
+          parentName: document.getElementById("reg-parentName").value.trim(),
+          phone: document.getElementById("reg-phone").value.trim(),
+          referrerName: document.getElementById("reg-referrerName").value.trim(),
+          referrerPhone: document.getElementById("reg-referrerPhone").value.trim(),
+          allergy: document.getElementById("reg-allergy").value.trim() || "無",
+          medicalNote: document.getElementById("reg-medicalNote").value.trim() || "無"
         }
-        groupMap[s.group].total += 1;
-        if (s.checked) groupMap[s.group].checked += 1;
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        if (json.status === "success") {
+          const d = json.data;
+          document.getElementById("succ-name").textContent = d.name;
+          document.getElementById("succ-regId").textContent = d.regId;
+          document.getElementById("succ-group").textContent = `${d.role}｜${d.group}`;
+          document.getElementById("succ-region").textContent = d.region;
+          document.getElementById("succ-fee").textContent = d.fee;
+          document.getElementById("succ-notice-common").textContent = d.notice.common;
+          document.getElementById("succ-notice-specific").textContent = d.notice.specific;
+
+          const qrBox = document.getElementById("succ-qrcode");
+          qrBox.innerHTML = "";
+          new QRCode(qrBox, { text: d.regId, width: 170, height: 170 });
+
+          document.getElementById("register-form").classList.add("hidden");
+          document.getElementById("register-success-card").classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          alert("報名失敗：" + json.message);
+        }
+      } catch (err) {
+        alert("網路連線異常，請稍後再試：" + err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✓ 確認送出報名，產生報到 QR Code";
+      }
+    }
+
+    // 貼心功能：繼續為同家庭成員報名（保留家庭代表、區域、家長聯絡人、介紹人）
+    function continueSameFamily() {
+      document.getElementById("reg-name").value = "";
+      document.getElementById("reg-gender").value = "";
+      document.getElementById("reg-grade").value = "";
+      document.getElementById("reg-birthday").value = "";
+      document.getElementById("reg-idNumber").value = "";
+      document.getElementById("reg-allergy").value = "無";
+      document.getElementById("reg-medicalNote").value = "";
+      setRole("學員");
+
+      document.getElementById("register-success-card").classList.add("hidden");
+      document.getElementById("register-form").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 家長自助查詢
+    async function handleQuery() {
+      const name = document.getElementById("query-name").value.trim();
+      const phone3 = document.getElementById("query-phone3").value.trim();
+      if (!name || phone3.length < 3) {
+        alert("請輸入姓名與聯絡手機末三碼");
+        return;
+      }
+
+      const btn = document.getElementById("query-btn");
+      btn.disabled = true;
+      btn.textContent = "⏳ 查詢中...";
+
+      try {
+        const res = await fetch(`${API_URL}?action=query&name=${encodeURIComponent(name)}&phoneLast3=${encodeURIComponent(phone3)}`);
+        const json = await res.json();
+        const area = document.getElementById("query-result-area");
+
+        if (json.status !== "success") {
+          area.innerHTML = `<div class="card-warm p-5 text-red-700 font-bold text-center">${json.message}</div>`;
+          return;
+        }
+
+        const fam = json.data;
+        let html = `
+          <div class="bg-[#FFF8EB] border-2 border-[#E5B96B] rounded-2xl p-5">
+            <h3 class="text-xl font-bold text-[#8A5A19]">👨‍👩‍👧‍👦 家庭代表人：${fam.familyRep}（共 ${fam.members.length} 位）</h3>
+            <p class="text-lg font-bold text-[#5C4326] mt-1">全家人應繳總金額（上限 2,000 元）：NT$ ${fam.familyTotalFee} 元</p>
+            <p class="text-sm text-[#7D6B5D] mt-1">※ 請向所屬區域負責人繳交報名費</p>
+          </div>
+        `;
+
+        fam.members.forEach((m, idx) => {
+          html += `
+            <div class="card-warm p-5 space-y-4">
+              <div class="flex flex-wrap justify-between items-start gap-2 border-b border-[#EFE6D8] pb-3">
+                <div>
+                  <span class="inline-block bg-[#5C7457] text-white text-sm font-bold px-2.5 py-0.5 rounded-md">${m.regId}</span>
+                  <span class="text-xl font-bold ml-2">${m.maskedName}</span>
+                  <span class="text-base text-[#6B5B4D] ml-1">(${m.role}｜${m.group})</span>
+                </div>
+                <span class="px-3 py-1 rounded-full text-sm font-bold ${m.paymentStatus === '已繳費' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">
+                  ${m.paymentStatus}（NT$ ${m.fee}）
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-base">
+                <div><strong>所屬區域：</strong>${m.region}</div>
+                <div><strong>小隊編組：</strong><span class="text-[#5C7457] font-bold">${m.team}</span></div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-center gap-4 bg-[#FAF6F0] p-4 rounded-xl">
+                <div id="q-qr-${idx}" class="bg-white p-2 rounded-lg shadow-sm shrink-0"></div>
+                <div class="text-sm text-[#5C4326] space-y-1">
+                  <p class="font-bold text-base text-[#8A5A19]">📱 電子報到券（請亮給工作人員掃描）</p>
+                  <p>抵達報到台時不需自己掃碼，直接出示此畫面即可完成報到。</p>
+                </div>
+              </div>
+
+              <div class="bg-[#F2F7F1] p-3.5 rounded-xl text-sm space-y-1">
+                <p class="font-bold text-[#3E6637]">🎒 行前提醒：</p>
+                <p>${m.notice.common}</p>
+                <p class="font-bold text-[#2D4F27]">${m.notice.specific}</p>
+              </div>
+            </div>
+          `;
+        });
+
+        area.innerHTML = html;
+        fam.members.forEach((m, idx) => {
+          new QRCode(document.getElementById(`q-qr-${idx}`), { text: m.regId, width: 110, height: 110 });
+        });
+      } catch (err) {
+        alert("查詢連線失敗：" + err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "立即查詢全家人資料";
+      }
+    }
+
+    // ================= 工作人員報到戰情室邏輯 =================
+    async function loginStaff() {
+      const code = document.getElementById("staff-passcode").value.trim();
+      if (!code) return alert("請輸入通行碼");
+      staffPasscode = code;
+      const ok = await refreshStaffData();
+      if (ok) {
+        document.getElementById("staff-login-box").classList.add("hidden");
+        document.getElementById("staff-dashboard").classList.remove("hidden");
+      }
+    }
+
+    async function refreshStaffData() {
+      try {
+        const res = await fetch(`${API_URL}?action=staffDashboard&passcode=${encodeURIComponent(staffPasscode)}`);
+        const json = await res.json();
+        if (json.status !== "success") {
+          alert(json.message);
+          return false;
+        }
+        allParticipants = json.data.list || [];
+        renderStaffDashboard();
+        return true;
+      } catch (e) {
+        alert("讀取戰情資料失敗：" + e);
+        return false;
+      }
+    }
+
+    function setCheckinMode(mode) {
+      currentCheckinMode = mode;
+      selectedGroupFilter = "ALL";
+      ["day0", "day1", "day2"].forEach(m => {
+        const btn = document.getElementById(`mode-${m}`);
+        btn.className = (m === mode)
+          ? "mode-btn py-3 px-3 rounded-xl font-bold border-2 border-[#5C7457] bg-[#5C7457] text-white"
+          : "mode-btn py-3 px-3 rounded-xl font-bold border border-[#D4C5B0] bg-white";
+      });
+      renderStaffDashboard();
+    }
+
+    function isCheckedIn(person) {
+      if (currentCheckinMode === "day0") return Boolean(person.day0In);
+      if (currentCheckinMode === "day1") return Boolean(person.day1In);
+      return Boolean(person.day2In);
+    }
+
+    function renderStaffDashboard() {
+      const students = allParticipants.filter(p => p.role === "學員");
+      const staffs = allParticipants.filter(p => p.role === "工作人員");
+
+      const stuChecked = students.filter(isCheckedIn).length;
+      const stfChecked = staffs.filter(isCheckedIn).length;
+
+      const stuPct = students.length ? Math.round((stuChecked / students.length) * 100) : 0;
+      const stfPct = staffs.length ? Math.round((stfChecked / staffs.length) * 100) : 0;
+
+      // 頂部總覽卡片
+      const summaryEl = document.getElementById("staff-summary-cards");
+      if (currentCheckinMode === "day0") {
+        summaryEl.innerHTML = `
+          <div class="card-warm p-5 sm:col-span-2 bg-[#F2F7F1]">
+            <div class="text-base font-bold text-[#5C7457]">🛠️ 1/22（五）場布志工實到率（僅計工作人員）</div>
+            <div class="text-3xl font-bold mt-1">${stfChecked} / ${staffs.length} 人 <span class="text-xl text-[#5C7457]">(${stfPct}%)</span></div>
+          </div>
+        `;
+      } else {
+        summaryEl.innerHTML = `
+          <div class="card-warm p-5">
+            <div class="text-base font-bold text-[#6B5B4D]">🎒 學員總報到率</div>
+            <div class="text-3xl font-bold mt-1 text-[#4A3728]">${stuChecked} / ${students.length} <span class="text-xl text-[#5C7457]">(${stuPct}%)</span></div>
+          </div>
+          <div class="card-warm p-5">
+            <div class="text-base font-bold text-[#6B5B4D]">🤝 工作人員總報到率</div>
+            <div class="text-3xl font-bold mt-1 text-[#4A3728]">${stfChecked} / ${staffs.length} <span class="text-xl text-[#D98A2B]">(${stfPct}%)</span></div>
+          </div>
+        `;
+      }
+
+      // 各班獨立小框框
+      const boxesEl = document.getElementById("group-boxes-grid");
+      let boxesHtml = "";
+
+      if (currentCheckinMode === "day0") {
+        STAFF_GROUPS.forEach(g => {
+          const list = staffs.filter(p => p.group === g);
+          const done = list.filter(isCheckedIn).length;
+          const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+          boxesHtml += buildGroupBoxHtml(g, done, list.length, pct);
+        });
+      } else {
+        STUDENT_GROUPS.forEach(g => {
+          const list = students.filter(p => p.group === g);
+          const done = list.filter(isCheckedIn).length;
+          const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+          boxesHtml += buildGroupBoxHtml(g, done, list.length, pct);
+        });
+        boxesHtml += buildGroupBoxHtml("工作人員全體", stfChecked, staffs.length, stfPct);
+      }
+      boxesEl.innerHTML = boxesHtml;
+      renderStaffList();
+    }
+
+    function buildGroupBoxHtml(label, done, total, pct) {
+      const activeClass = selectedGroupFilter === label ? "ring-2 ring-[#5C7457] bg-[#F2F7F1]" : "";
+      return `
+        <div onclick="filterByGroup('${label}')" class="card-warm p-3.5 cursor-pointer hover:border-[#5C7457] transition ${activeClass}">
+          <div class="font-bold text-base truncate">${label}</div>
+          <div class="text-xl font-bold mt-1">${done} / ${total} <span class="text-sm text-[#5C7457]">(${pct}%)</span></div>
+          <div class="w-full bg-[#EFE6D8] h-2 rounded-full mt-2 overflow-hidden">
+            <div class="bg-[#5C7457] h-full" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function filterByGroup(label) {
+      selectedGroupFilter = label;
+      renderStaffDashboard();
+    }
+
+    function renderStaffList() {
+      const kw = document.getElementById("staff-search").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("staff-status-filter").value;
+
+      let filtered = allParticipants.filter(p => {
+        if (currentCheckinMode === "day0" && p.role !== "工作人員") return false;
+        if (selectedGroupFilter !== "ALL") {
+          if (selectedGroupFilter === "工作人員全體") {
+            if (p.role !== "工作人員") return false;
+          } else if (p.group !== selectedGroupFilter) {
+            return false;
+          }
+        }
+        const checked = isCheckedIn(p);
+        if (statusFilter === "CHECKED" && !checked) return false;
+        if (statusFilter === "UNCHECKED" && checked) return false;
+        if (kw) {
+          const text = `${p.regId} ${p.name} ${p.familyRep} ${p.region} ${p.team} ${p.group}`.toLowerCase();
+          if (!text.includes(kw)) return false;
+        }
+        return true;
       });
 
-      const groupNames = Object.keys(groupMap).sort();
+      const listEl = document.getElementById("staff-member-list");
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="text-center text-[#7D6B5D] py-6">目前沒有符合篩選條件的名單</p>`;
+        return;
+      }
 
-      groupContainer.innerHTML = groupNames.map(gName => {
-        const stat = groupMap[gName];
-        const gPercent = stat.total > 0 ? Math.round((stat.checked / stat.total) * 100) : 0;
+      listEl.innerHTML = filtered.map(p => {
+        const checked = isCheckedIn(p);
+        const timeStr = currentCheckinMode === "day0"
+          ? `簽到:${p.day0In || '-'} / 簽退:${p.day0Out || '-'}`
+          : (currentCheckinMode === "day1" ? p.day1In : p.day2In);
+
+        const hasAlert = (p.allergy && p.allergy !== "無") || (p.medicalNote && p.medicalNote !== "無");
+        const alertHtml = hasAlert
+          ? `<div class="text-sm bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-lg mt-1">⚠️ 過敏：${p.allergy} ｜ 用藥/注意：${p.medicalNote}</div>`
+          : "";
+
+        const actionBtns = currentCheckinMode === "day0"
+          ? `
+            <button onclick="submitCheckin(['${p.regId}'], 'day0In')" class="px-3 py-2 rounded-xl font-bold text-sm bg-[#5C7457] text-white">場布簽到</button>
+            <button onclick="submitCheckin(['${p.regId}'], 'day0Out')" class="px-3 py-2 rounded-xl font-bold text-sm bg-[#D98A2B] text-white">場布簽退</button>
+          `
+          : `
+            <button onclick="submitCheckin(['${p.regId}'], '${currentCheckinMode}In')"
+              class="px-3.5 py-2 rounded-xl font-bold text-sm ${checked ? 'bg-green-100 text-green-800' : 'bg-[#5C7457] text-white'}">
+              ${checked ? `✅ 已到 (${timeStr})` : '單人報到'}
+            </button>
+            <button onclick="checkinWholeFamily('${p.familyRep}')"
+              class="px-3 py-2 rounded-xl font-bold text-sm border border-[#D98A2B] text-[#9A5B13] hover:bg-[#FFF8EB]">
+              👨‍👩‍👧‍👦 全家報到
+            </button>
+          `;
+
         return `
-          <div class="card group-stat-card">
-            <div class="group-stat-top">
-              <span class="group-name">${escapeHtml(gName)}</span>
-              <span class="group-count">實到 ${stat.checked} / 應到 ${stat.total} 人 (${gPercent}%)</span>
+          <div class="border border-[#E6DCCD] rounded-xl p-4 bg-[#FAF6F0]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-sm px-2 py-0.5 rounded bg-[#EFE6D8]">${p.regId}</span>
+                <span class="font-bold text-lg">${p.name}</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full ${p.role === '工作人員' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${p.role}｜${p.group}
+                </span>
+              </div>
+              <div class="text-sm text-[#6B5B4D] mt-1">
+                家庭代表：${p.familyRep} ｜ 區域：${p.region} ｜ 小隊：${p.team || '未編組'} ｜ 繳費：${p.paymentStatus}
+              </div>
+              ${alertHtml}
             </div>
-            <div class="mini-track">
-              <div class="mini-fill" style="width: ${gPercent}%"></div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              ${actionBtns}
             </div>
           </div>
         `;
       }).join("");
     }
 
-    // 防止 XSS 的跳脫函式
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
+    async function checkinWholeFamily(familyRep) {
+      const members = allParticipants.filter(p => p.familyRep === familyRep);
+      const names = members.map(m => `${m.name}(${m.role})`).join("、");
+      if (!confirm(`確定要幫【${familyRep}】全家人共 ${members.length} 位一起完成報到嗎？\n成員：${names}`)) return;
+      const ids = members.map(m => m.regId);
+      await submitCheckin(ids, `${currentCheckinMode}In`);
     }
 
-    function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'").replace(/"/g, """);
+    async function submitCheckin(regIds, checkType) {
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "checkin",
+            passcode: staffPasscode,
+            regIds: regIds,
+            checkType: checkType
+          })
+        });
+        const json = await res.json();
+        alert(json.message);
+        if (json.status === "success") {
+          await refreshStaffData();
+        }
+      } catch (e) {
+        alert("打卡失敗：" + e);
+      }
+    }
+
+    // 相機掃描 QR Code
+    function toggleQrScanner() {
+      const container = document.getElementById("qr-reader-container");
+      if (!container.classList.contains("hidden")) {
+        stopQrScanner();
+        return;
+      }
+      container.classList.remove("hidden");
+      html5QrCode = new Html5Qrcode("qr-reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        async (decodedText) => {
+          stopQrScanner();
+          const target = allParticipants.find(p => p.regId === decodedText.trim());
+          if (!target) {
+            alert(`掃描到編號 ${decodedText}，但名單中找不到此人。`);
+            return;
+          }
+          const checkType = currentCheckinMode === "day0" ? "day0In" : `${currentCheckinMode}In`;
+          if (confirm(`掃描成功！\n學員/人員：${target.name}（${target.group}）\n家庭代表：${target.familyRep}\n\n按「確定」立即完成報到！`)) {
+            await submitCheckin([target.regId], checkType);
+          }
+        }
+      ).catch(err => {
+        alert("無法開啟相機（請確認使用 HTTPS 網址並允許相機權限）：" + err);
+        container.classList.add("hidden");
+      });
+    }
+
+    function stopQrScanner() {
+      const container = document.getElementById("qr-reader-container");
+      container.classList.add("hidden");
+      if (html5QrCode) {
+        html5QrCode.stop().catch(() => {});
+        html5QrCode = null;
+      }
     }
   </script>
 </body>
