@@ -36,7 +36,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- 頂部橫幅與標語（已修正對稱引號排版） -->
+  <!-- 頂部橫幅與標語 -->
   <header class="bg-[#EFE6D8] border-b border-[#DFD2BE] py-6 px-4 text-center">
     <div class="max-w-3xl mx-auto">
       <div class="inline-block bg-[#5C7457] text-white text-sm font-bold px-3.5 py-1 rounded-full mb-2">
@@ -234,6 +234,14 @@
           </div>
         </div>
 
+        <!-- 報名表最後的截圖提醒 -->
+        <div class="bg-[#FFF8EB] border-2 border-[#E5B96B] rounded-xl p-4 text-[#8A5A19] font-medium flex items-start gap-2.5">
+          <span class="text-xl leading-none">📸</span>
+          <div>
+            <strong>溫馨提醒：</strong>送出報名後，<strong>下一頁的報到 QR Code 請截圖保存</strong>，活動當日憑碼即可快速掃描報到！
+          </div>
+        </div>
+
         <button type="submit" id="submit-reg-btn"
           class="w-full bg-[#5C7457] hover:bg-[#4A5F46] text-white font-bold text-xl py-4 rounded-2xl shadow-md transition">
           ✓ 確認送出報名，產生報到 QR Code
@@ -274,6 +282,16 @@
           <h3 class="text-xl font-bold text-[#3E6637]">🎒 專屬行前報到提醒</h3>
           <p class="text-[#3E3228]" id="succ-notice-common"></p>
           <p class="text-[#2D4F27] font-bold" id="succ-notice-specific"></p>
+        </div>
+
+        <!-- 退費與取消規則提醒卡（與試算表 A13:C13 自動同步） -->
+        <div class="bg-[#FEF2F2] border-2 border-[#F87171] rounded-2xl p-5 space-y-1.5">
+          <h3 class="text-lg sm:text-xl font-bold text-[#B91C1C] flex items-center gap-2">
+            ⚠️ <span id="succ-refund-title">活動前 7 日內（含當日）恕不退費</span>
+          </h3>
+          <p class="text-base text-[#7F1D1D]" id="succ-refund-desc">
+            由於營隊保險、餐點與物資皆已提前籌辦，活動前一週內取消恕不予退費（特殊不可抗力或因病請洽各區窗口專案處理），懇請見諒。
+          </p>
         </div>
 
         <!-- 貼心按鈕：繼續新增同家庭成員 -->
@@ -426,6 +444,8 @@
     let currentCheckinMode = "day1"; // 'day0' | 'day1' | 'day2'
     let selectedGroupFilter = "ALL";
     let html5QrCode = null;
+    let refundTitleText = "活動前 7 日內（含當日）恕不退費";
+    let refundDescText = "由於營隊保險、餐點與物資皆已提前籌辦，活動前一週內取消恕不予退費（特殊不可抗力或因病請洽各區窗口專案處理），懇請見諒。";
 
     // 初始化
     window.addEventListener("DOMContentLoaded", () => {
@@ -437,9 +457,20 @@
       try {
         const res = await fetch(`${API_URL}?action=getConfig`);
         const json = await res.json();
-        if (json.status === "success" && json.data["營隊名稱"]) {
-          document.getElementById("camp-title").textContent = json.data["營隊名稱"];
-          document.title = `${json.data["營隊名稱"]} — 報名與報到系統`;
+        if (json.status === "success") {
+          const cfg = json.data || json.config || {};
+          if (cfg["營隊名稱"]) {
+            document.getElementById("camp-title").textContent = cfg["營隊名稱"];
+            document.title = `${cfg["營隊名稱"]} — 報名與報到系統`;
+          }
+          if (cfg["退費與取消規則"]) {
+            refundTitleText = cfg["退費與取消規則"];
+            document.getElementById("succ-refund-title").textContent = refundTitleText;
+          }
+          if (cfg["退費與取消規則_詳細說明"]) {
+            refundDescText = cfg["退費與取消規則_詳細說明"];
+            document.getElementById("succ-refund-desc").textContent = refundDescText;
+          }
         }
       } catch (e) {
         console.warn("讀取設定略過", e);
@@ -532,6 +563,16 @@
           document.getElementById("succ-notice-common").textContent = d.notice.common;
           document.getElementById("succ-notice-specific").textContent = d.notice.specific;
 
+          // 若後端一併回傳最新退費規則則同步更新
+          if (d.notice && d.notice.refundTitle) {
+            refundTitleText = d.notice.refundTitle;
+            document.getElementById("succ-refund-title").textContent = refundTitleText;
+          }
+          if (d.notice && d.notice.refundDesc) {
+            refundDescText = d.notice.refundDesc;
+            document.getElementById("succ-refund-desc").textContent = refundDescText;
+          }
+
           const qrBox = document.getElementById("succ-qrcode");
           qrBox.innerHTML = "";
           new QRCode(qrBox, { text: d.regId, width: 170, height: 170 });
@@ -620,7 +661,7 @@
               <div class="flex flex-col sm:flex-row items-center gap-4 bg-[#FAF6F0] p-4 rounded-xl">
                 <div id="q-qr-${idx}" class="bg-white p-2 rounded-lg shadow-sm shrink-0"></div>
                 <div class="text-sm text-[#5C4326] space-y-1">
-                  <p class="font-bold text-base text-[#8A5A19]">📱 電子報到券（請亮給工作人員掃描）</p>
+                  <p class="font-bold text-base text-[#8A5A19]">📱 電子報到券（請截圖保存並亮給工作人員掃描）</p>
                   <p>抵達報到台時不需自己掃碼，直接出示此畫面即可完成報到。</p>
                 </div>
               </div>
@@ -633,6 +674,18 @@
             </div>
           `;
         });
+
+        // 查詢結果最下方同步顯示退費與取消規則卡片
+        html += `
+          <div class="bg-[#FEF2F2] border-2 border-[#F87171] rounded-2xl p-5 space-y-1.5">
+            <h3 class="text-lg sm:text-xl font-bold text-[#B91C1C] flex items-center gap-2">
+              ⚠️ <span>${refundTitleText}</span>
+            </h3>
+            <p class="text-base text-[#7F1D1D]">
+              ${refundDescText}
+            </p>
+          </div>
+        `;
 
         area.innerHTML = html;
         fam.members.forEach((m, idx) => {
