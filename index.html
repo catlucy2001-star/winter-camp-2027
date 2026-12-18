@@ -223,7 +223,13 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="block font-bold mb-1.5 text-[#144352]">姓名 <span class="text-red-600">*</span></label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="font-bold text-[#144352]">姓名 <span class="text-red-600">*</span></label>
+                <label class="flex items-center gap-1.5 text-sm font-medium text-[#1e5f74] cursor-pointer">
+                  <input type="checkbox" id="same-as-rep" onchange="copyRepName(this)" class="w-4 h-4 accent-[#1e5f74]" />
+                  同代表人
+                </label>
+              </div>
               <input type="text" id="reg-name" required placeholder="請輸入真實姓名"
                 class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3" />
             </div>
