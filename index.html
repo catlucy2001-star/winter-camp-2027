@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 百孝經冬令營 — 報名與報到一體化系統</title>
+  <title>116年冬令營｜勇闖聖賢橋之五力全開</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- QR Code 生成與掃描套件 -->
@@ -12,11 +12,22 @@
   <!-- Google Fonts 思源黑體與宋體 -->
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #ffffff;
+      --primary: #1e5f74;
+      --primary-dark: #144352;
+      --accent: #d9822b;
+      --accent-dark: #b86a1e;
+      --text: #222a2f;
+      --muted: #5d6a72;
+      --border: #dfd8ca;
+    }
     body {
-      font-family: 'Noto Sans TC', sans-serif;
-      background-color: #FAF6F0;
-      color: #3E3228;
-      font-size: 17px; /* 長輩友善放大基礎字級 */
+      font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 16.5px;
       line-height: 1.65;
     }
     .font-serif-tc {
@@ -24,95 +35,148 @@
     }
     /* 避免 iOS 點擊輸入框自動放大 */
     input, select, textarea {
-      font-size: 17px !important;
+      font-size: 16.5px !important;
     }
-    .card-warm {
-      background-color: #FFFFFF;
-      border: 1.5px solid #E6DCCD;
-      border-radius: 1.25rem;
-      box-shadow: 0 4px 14px rgba(92, 73, 56, 0.06);
+    .camp-header {
+      position: relative;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+    }
+    .nav-pill-top {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .nav-pill-top:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    @media (max-width: 560px) {
+      .camp-header { padding-top: 52px !important; }
+    }
+    .card-series {
+      background-color: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 1rem;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- 頂部橫幅與標語 -->
-  <header class="bg-[#EFE6D8] border-b border-[#DFD2BE] py-6 px-4 text-center">
+  <!-- 頂部橫幅（與青年小會師同系列配色） -->
+  <header class="camp-header py-7 px-4 text-center">
+    <a href="https://catlucy2001-star.github.io/youth-2027/" target="_blank" class="nav-pill-top">
+      2/27–28 青年遊學營 →
+    </a>
     <div class="max-w-3xl mx-auto">
-      <div class="inline-block bg-[#5C7457] text-white text-sm font-bold px-3.5 py-1 rounded-full mb-2">
+      <div class="inline-block bg-white/15 border border-white/30 text-white text-sm font-bold px-3.5 py-1 rounded-full mb-2">
         2027/01/23（六）～ 01/24（日）｜01/22 工作人員場布日
       </div>
-      <h1 id="camp-title" class="font-serif-tc text-2xl sm:text-3xl font-bold text-[#4A3728] tracking-wide">
-        2027 百孝經冬令營
+      <h1 id="camp-title" class="text-2xl sm:text-3xl font-bold tracking-wide">
+        116年冬令營｜勇闖聖賢橋之五力全開
       </h1>
-      <p class="mt-2 text-lg sm:text-xl font-serif-tc text-[#7A5C43] font-semibold">
-        「孝，是從一個小小的關心開始。」🌱
+      <p class="mt-2 text-base sm:text-lg opacity-95 font-medium">
+        五力全開，讓愛超有感！🌱 2027 瑞周天曉開道循環第一站
       </p>
     </div>
   </header>
 
   <!-- 三大功能分頁導覽列 -->
-  <nav class="sticky top-0 z-30 bg-[#FAF6F0]/95 backdrop-blur border-b border-[#E6DCCD] px-3 py-2.5">
+  <nav class="sticky top-0 z-30 bg-[#f6f3ec]/95 backdrop-blur border-b border-[#dfd8ca] px-3 py-2.5">
     <div class="max-w-3xl mx-auto grid grid-cols-3 gap-2">
       <button onclick="switchTab('register')" id="tab-btn-register"
-        class="tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-[#5C7457] text-white shadow-sm">
+        class="tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-[#1e5f74] text-white shadow-sm">
         📝 線上報名
       </button>
       <button onclick="switchTab('query')" id="tab-btn-query"
-        class="tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-white text-[#5C4938] border border-[#D8CBB8]">
+        class="tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-white text-[#144352] border border-[#dfd8ca]">
         🔍 查詢與QR碼
       </button>
       <button onclick="switchTab('staff')" id="tab-btn-staff"
-        class="tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-white text-[#5C4938] border border-[#D8CBB8]">
+        class="tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-white text-[#144352] border border-[#dfd8ca]">
         📋 現場報到
       </button>
     </div>
   </nav>
 
   <!-- 主內容區 -->
-  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-5">
 
     <!-- ================= 分頁 1：線上報名 ================= -->
-    <section id="section-register" class="space-y-6">
+    <section id="section-register" class="space-y-5">
+
+      <!-- 摺疊式 DM 展示按鈕（預設收合，避免在 LINE 看過海報還要滑很久） -->
+      <div class="card-series overflow-hidden">
+        <button type="button" onclick="toggleDmDrawer()"
+          class="w-full px-5 py-3.5 flex items-center justify-between text-left font-bold text-[#144352] hover:bg-[#faf8f4] transition">
+          <span class="flex items-center gap-2 text-base sm:text-lg">
+            📄 查看活動 DM 海報（已看過可直接略過填表）
+          </span>
+          <span id="dm-arrow" class="text-[#d9822b] text-sm font-bold transition-transform">▼ 點擊展開</span>
+        </button>
+        <div id="dm-drawer-body" class="hidden border-t border-[#dfd8ca] p-4 bg-[#faf8f4] text-center space-y-2">
+          <!-- TODO: 等 DM 圖檔完成後，放進同資料夾並命名為 dm-winter-2027.jpg 即可自動顯示 -->
+          <img src="./dm-winter-2027.jpg" alt="116年冬令營活動 DM"
+            class="w-full max-w-xl mx-auto rounded-xl shadow-sm border border-[#dfd8ca] cursor-zoom-in"
+            onclick="openDmModal(this.src)"
+            onerror="this.style.display='none'; document.getElementById('dm-placeholder').classList.remove('hidden');" />
+          <div id="dm-placeholder" class="hidden py-10 px-4 border-2 border-dashed border-[#dfd8ca] rounded-xl text-[#5d6a72]">
+            <p class="font-bold text-lg text-[#144352]">活動 DM 籌備中，即將上線！</p>
+            <p class="text-sm mt-1">（管理員提醒：將海報圖檔上傳並命名為 <code>dm-winter-2027.jpg</code> 即可顯示於此處）</p>
+          </div>
+          <p class="text-xs text-[#5d6a72]">點擊圖片可放大檢視細節</p>
+        </div>
+      </div>
+
       <!-- 繳費與飲食重要公告 -->
-      <div class="bg-[#FFF8EB] border-2 border-[#E5B96B] rounded-2xl p-5 space-y-2">
-        <h2 class="text-xl font-bold text-[#8A5A19] flex items-center gap-2">
+      <div class="bg-[#fff8eb] border border-[#e8c27a] rounded-2xl p-5 space-y-1.5">
+        <h2 class="text-lg sm:text-xl font-bold text-[#8a5300] flex items-center gap-2">
           📢 報名與繳費重要說明
         </h2>
-        <p class="text-[#5C4326] font-medium">
+        <p class="text-[#4a3721] text-base">
           1. <strong>各區統一收費：</strong>本營隊現場不收款，請向您的<strong>「所屬區域負責人」</strong>繳交報名費，由各區統一收齊後彙交冬令營大會。
         </p>
-        <p class="text-[#5C4326] font-medium">
+        <p class="text-[#4a3721] text-base">
           2. <strong>家庭收費上限：</strong>每人報名費 <strong>600 元</strong>；同一位「家庭代表人」全家人合計<strong>最高收費上限 2,000 元</strong>（系統自動分攤計算）。
         </p>
-        <p class="text-[#5C4326] font-medium">
+        <p class="text-[#4a3721] text-base">
           3. <strong>全程精緻蔬食：</strong>營隊全程提供素食餐點，若有食物過敏或特殊隨身用藥，請於下方務必填寫。
         </p>
       </div>
 
       <!-- 報名表單卡片 -->
-      <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="card-warm p-5 sm:p-7 space-y-6">
-        <div class="border-b border-[#EFE6D8] pb-3">
-          <h2 class="text-2xl font-serif-tc font-bold text-[#4A3728]">一起，種下孝的種子</h2>
-          <p class="text-base text-[#7D6B5D] mt-1">每位家人皆需填寫一份（含工作人員），送出後可一鍵接續新增同家庭成員。</p>
+      <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="card-series p-5 sm:p-7 space-y-6">
+        <div class="border-b border-[#efe9df] pb-3">
+          <h2 class="text-2xl font-bold text-[#144352]">一起，五力全開！</h2>
+          <p class="text-base text-[#5d6a72] mt-1">每位成員皆需填寫一份（含工作人員），送出後可一鍵接續新增同家庭成員。</p>
         </div>
 
         <!-- 區塊 01：家庭與參與身分 -->
         <div class="space-y-4">
-          <h3 class="text-xl font-bold text-[#5C7457] border-l-4 border-[#5C7457] pl-3">01. 家庭與參與資訊</h3>
+          <h3 class="text-lg sm:text-xl font-bold text-[#1e5f74] border-l-4 border-[#d9822b] pl-3">01. 家庭與參與資訊</h3>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block font-bold mb-1.5">家庭代表人姓名 <span class="text-red-600">*</span></label>
-              <input type="text" id="reg-familyRep" required placeholder="例如：陳大明"
-                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 focus:outline-none focus:border-[#5C7457]" />
-              <p class="text-sm text-[#7D6B5D] mt-1">全家人請填寫同一人，享家庭 2,000 元上限與齊家表揚統計。</p>
+              <label class="block font-bold mb-1.5 text-[#144352]">家庭代表人姓名 <span class="text-red-600">*</span></label>
+              <input type="text" id="reg-familyRep" required placeholder="例如：陳大明（單人請填自己）"
+                class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3 focus:outline-none focus:border-[#1e5f74]" />
+              <p class="text-sm text-[#5d6a72] mt-1">全家人請填同一人，享家庭 2,000 元上限；單人報名填本人即可。</p>
             </div>
 
             <div>
-              <label class="block font-bold mb-1.5">所屬區域（共10區） <span class="text-red-600">*</span></label>
+              <label class="block font-bold mb-1.5 text-[#144352]">所屬區域（共10區） <span class="text-red-600">*</span></label>
               <select id="reg-region" required
-                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 bg-white focus:outline-none focus:border-[#5C7457]">
+                class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3 bg-white focus:outline-none focus:border-[#1e5f74]">
                 <option value="">請選擇所屬區域...</option>
                 <option value="雙溪">雙溪</option>
                 <option value="松山">松山</option>
@@ -128,16 +192,16 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             <div>
-              <label class="block font-bold mb-1.5">參與身分 <span class="text-red-600">*</span></label>
+              <label class="block font-bold mb-1.5 text-[#144352]">參與身分 <span class="text-red-600">*</span></label>
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" id="role-student-btn" onclick="setRole('學員')"
-                  class="py-3 rounded-xl font-bold border-2 border-[#5C7457] bg-[#5C7457] text-white">
+                  class="py-3 rounded-xl font-bold border-2 border-[#1e5f74] bg-[#1e5f74] text-white">
                   🎒 學員
                 </button>
                 <button type="button" id="role-staff-btn" onclick="setRole('工作人員')"
-                  class="py-3 rounded-xl font-bold border-2 border-[#D4C5B0] bg-white text-[#5C4938]">
+                  class="py-3 rounded-xl font-bold border-2 border-[#c9c1b2] bg-white text-[#144352]">
                   🤝 工作人員
                 </button>
               </div>
@@ -145,97 +209,109 @@
             </div>
 
             <div>
-              <label id="group-label" class="block font-bold mb-1.5">營隊組別 <span class="text-red-600">*</span></label>
+              <label id="group-label" class="block font-bold mb-1.5 text-[#144352]">營隊組別 <span class="text-red-600">*</span></label>
               <select id="reg-group" required
-                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 bg-white focus:outline-none focus:border-[#5C7457]">
-                <!-- 由 JS 動態填入選項 -->
+                class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3 bg-white focus:outline-none focus:border-[#1e5f74]">
               </select>
             </div>
           </div>
         </div>
 
         <!-- 區塊 02：個人基本與團保資料 -->
-        <div class="space-y-4 pt-2 border-t border-[#EFE6D8]">
-          <h3 class="text-xl font-bold text-[#5C7457] border-l-4 border-[#5C7457] pl-3">02. 個人與團體保險資料</h3>
+        <div class="space-y-4 pt-2 border-t border-[#efe9df]">
+          <h3 class="text-lg sm:text-xl font-bold text-[#1e5f74] border-l-4 border-[#d9822b] pl-3">02. 個人與團體保險資料</h3>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="block font-bold mb-1.5">學員 / 人員姓名 <span class="text-red-600">*</span></label>
+              <label class="block font-bold mb-1.5 text-[#144352]">姓名 <span class="text-red-600">*</span></label>
               <input type="text" id="reg-name" required placeholder="請輸入真實姓名"
-                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+                class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3" />
             </div>
             <div>
-              <label class="block font-bold mb-1.5">性別 <span class="text-red-600">*</span></label>
-              <select id="reg-gender" required class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 bg-white">
+              <label class="block font-bold mb-1.5 text-[#144352]">性別 <span class="text-red-600">*</span></label>
+              <select id="reg-gender" required class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3 bg-white">
                 <option value="">請選擇...</option>
                 <option value="男">男</option>
                 <option value="女">女</option>
               </select>
             </div>
             <div>
-              <label class="block font-bold mb-1.5">年級 / 身分</label>
+              <label class="block font-bold mb-1.5 text-[#144352]">年級 / 身分</label>
               <input type="text" id="reg-grade" placeholder="如：小三、國二、大一"
-                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+                class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block font-bold mb-1.5">出生年月日（團保必填） <span class="text-red-600">*</span></label>
+              <label class="block font-bold mb-1.5 text-[#144352]">出生年月日（團保必填） <span class="text-red-600">*</span></label>
               <input type="date" id="reg-birthday" required
-                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 bg-white" />
+                class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3 bg-white" />
             </div>
             <div>
-              <label class="block font-bold mb-1.5">身分證字號（團保必填） <span class="text-red-600">*</span></label>
+              <label class="block font-bold mb-1.5 text-[#144352]">身分證字號（團保必填） <span class="text-red-600">*</span></label>
               <input type="text" id="reg-idNumber" required maxlength="10" placeholder="例如：A123456789"
-                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 uppercase" />
-              <p class="text-sm text-[#5C7457] mt-1">🔒 僅供團體保險造冊，對外查詢與各區表格完全隱藏。</p>
+                class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3 uppercase" />
+              <p class="text-sm text-[#1e5f74] mt-1">🔒 僅供團體保險造冊，對外查詢與各區表格完全隱藏。</p>
             </div>
           </div>
         </div>
 
         <!-- 區塊 03：聯絡人與健康備註 -->
-        <div class="space-y-4 pt-2 border-t border-[#EFE6D8]">
-          <h3 class="text-xl font-bold text-[#5C7457] border-l-4 border-[#5C7457] pl-3">03. 聯絡方式與健康提醒</h3>
+        <div class="space-y-4 pt-2 border-t border-[#efe9df]">
+          <h3 class="text-lg sm:text-xl font-bold text-[#1e5f74] border-l-4 border-[#d9822b] pl-3">03. 聯絡方式與健康提醒</h3>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block font-bold mb-1.5">家長 / 主要聯絡人姓名 <span class="text-red-600">*</span></label>
+              <label class="block font-bold mb-1.5 text-[#144352]">主要聯絡人 / 家長姓名 <span class="text-red-600">*</span></label>
               <input type="text" id="reg-parentName" required placeholder="請輸入聯絡人姓名"
-                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+                class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3" />
             </div>
             <div>
-              <label class="block font-bold mb-1.5">聯絡手機 <span class="text-red-600">*</span></label>
+              <label class="block font-bold mb-1.5 text-[#144352]">聯絡手機 <span class="text-red-600">*</span></label>
               <input type="tel" id="reg-phone" required maxlength="10" placeholder="0912345678"
-                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+                class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3" />
             </div>
             <div>
-              <label class="block font-bold mb-1.5">介紹人姓名 <span class="text-red-600">*</span></label>
+              <label class="block font-bold mb-1.5 text-[#144352]">介紹人姓名 <span class="text-red-600">*</span></label>
               <input type="text" id="reg-referrerName" required placeholder="請輸入引薦人姓名"
-                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+                class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3" />
             </div>
             <div>
-              <label class="block font-bold mb-1.5">介紹人電話 <span class="text-red-600">*</span></label>
+              <label class="block font-bold mb-1.5 text-[#144352]">介紹人電話 <span class="text-red-600">*</span></label>
               <input type="tel" id="reg-referrerPhone" required placeholder="請輸入引薦人電話"
-                class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+                class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3" />
             </div>
           </div>
 
           <div>
-            <label class="block font-bold mb-1.5">飲食與環境過敏原 <span class="text-red-600">*</span></label>
+            <label class="block font-bold mb-1.5 text-[#144352]">飲食與環境過敏原 <span class="text-red-600">*</span></label>
             <input type="text" id="reg-allergy" required value="無" placeholder="無則填「無」，若有花生、堅果、芒果、蠶豆症請註明"
-              class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+              class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3" />
           </div>
 
           <div>
-            <label class="block font-bold mb-1.5">特殊健康與隨身用藥提醒（選填）</label>
+            <label class="block font-bold mb-1.5 text-[#144352]">特殊健康與隨身用藥提醒（選填）</label>
             <textarea id="reg-medicalNote" rows="2" placeholder="若有過動(ADHD)、氣喘等需定時服藥，或需服務組隊輔特別留意事項請填寫"
-              class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3"></textarea>
+              class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3"></textarea>
           </div>
         </div>
 
-        <!-- 報名表最後的截圖提醒 -->
-        <div class="bg-[#FFF8EB] border-2 border-[#E5B96B] rounded-xl p-4 text-[#8A5A19] font-medium flex items-start gap-2.5">
+        <!-- 區塊 04：2027 連動活動意願（選填） -->
+        <div class="bg-[#eaf3f7] border border-[#bddae5] rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <h3 class="text-base sm:text-lg font-bold text-[#144352] flex items-center gap-2">
+            ✨ 2027 下一站活動意願調查（選填）
+          </h3>
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" id="reg-youthInterest" class="w-5 h-5 mt-1 accent-[#1e5f74] shrink-0" />
+            <span class="text-base text-[#222a2f]">
+              我有興趣參加 <strong>2/27–28「先天 vs. 瑞周天曉青年遊學營」</strong>（十組功能分工交流），報名成功後請引導我前往！
+            </span>
+          </label>
+        </div>
+
+        <!-- 截圖提醒 -->
+        <div class="bg-[#fff8eb] border border-[#e8c27a] rounded-xl p-4 text-[#8a5300] font-medium flex items-start gap-2.5">
           <span class="text-xl leading-none">📸</span>
           <div>
             <strong>溫馨提醒：</strong>送出報名後，<strong>下一頁的報到 QR Code 請截圖保存</strong>，活動當日憑碼即可快速掃描報到！
@@ -243,65 +319,80 @@
         </div>
 
         <button type="submit" id="submit-reg-btn"
-          class="w-full bg-[#5C7457] hover:bg-[#4A5F46] text-white font-bold text-xl py-4 rounded-2xl shadow-md transition">
+          class="w-full bg-[#d9822b] hover:bg-[#b86a1e] text-white font-bold text-xl py-4 rounded-2xl shadow-md transition">
           ✓ 確認送出報名，產生報到 QR Code
         </button>
       </form>
 
       <!-- 報名成功結果卡片（預設隱藏） -->
-      <div id="register-success-card" class="hidden card-warm p-6 sm:p-8 space-y-6 border-2 border-[#5C7457]">
+      <div id="register-success-card" class="hidden card-series p-6 sm:p-8 space-y-6 border-2 border-[#1e5f74]">
         <div class="text-center space-y-2">
-          <div class="inline-block bg-[#E8F3E6] text-[#3E6637] font-bold px-4 py-1.5 rounded-full text-lg">
+          <div class="inline-block bg-[#e7f4ee] text-[#1c6b47] font-bold px-4 py-1.5 rounded-full text-lg">
             🎉 報名資料已成功寫入！
           </div>
-          <h2 class="text-2xl sm:text-3xl font-bold text-[#3E3228]" id="succ-name">王小明</h2>
-          <p class="text-lg text-[#6B5B4D]">
-            報名編號：<strong class="text-[#5C7457]" id="succ-regId">WC001</strong> ｜
+          <h2 class="text-2xl sm:text-3xl font-bold text-[#144352]" id="succ-name">王小明</h2>
+          <p class="text-lg text-[#5d6a72]">
+            報名編號：<strong class="text-[#1e5f74]" id="succ-regId">WC001</strong> ｜
             組別：<strong id="succ-group">國小-小初</strong> ｜
             區域：<strong id="succ-region">板橋</strong>
           </p>
-          <p class="text-lg font-bold text-[#9A5B13]">
+          <p class="text-lg font-bold text-[#8a5300]">
             本位成員試算應繳金額：NT$ <span id="succ-fee">600</span> 元（請向所屬區域負責人繳交）
           </p>
         </div>
 
-        <!-- QR Code 與大白話操作指引 -->
-        <div class="bg-[#FAF6F0] border-2 border-dashed border-[#C7B49B] rounded-2xl p-5 flex flex-col items-center text-center space-y-3">
+        <!-- QR Code 與操作指引 -->
+        <div class="bg-[#f6f3ec] border-2 border-dashed border-[#c9c1b2] rounded-2xl p-5 flex flex-col items-center text-center space-y-3">
           <div id="succ-qrcode" class="bg-white p-3 rounded-xl shadow-sm"></div>
-          <div class="bg-[#FFF4E0] border border-[#E5B96B] rounded-xl p-4 text-left w-full">
-            <p class="font-bold text-[#8A5A19] text-lg">📱 【報到使用說明】這張是您的電子入場券</p>
-            <p class="text-[#5C4326] mt-1">
+          <div class="bg-[#fff8eb] border border-[#e8c27a] rounded-xl p-4 text-left w-full">
+            <p class="font-bold text-[#8a5300] text-lg">📱 【報到使用說明】這張是您的電子入場券</p>
+            <p class="text-[#4a3721] mt-1">
               1. 請直接將此畫面<strong>截圖存進手機相簿</strong>。<br>
               2. 報到當天抵達現場時，<strong>不需要自己掃描</strong>，只要把手機上的這個條碼<strong>亮給工作人員掃描</strong>，1 秒就能完成全家報到！
             </p>
           </div>
         </div>
 
-        <!-- 專屬分齡行前通知卡 -->
-        <div class="bg-[#F2F7F1] border border-[#C3D9BF] rounded-2xl p-5 space-y-2">
-          <h3 class="text-xl font-bold text-[#3E6637]">🎒 專屬行前報到提醒</h3>
-          <p class="text-[#3E3228]" id="succ-notice-common"></p>
-          <p class="text-[#2D4F27] font-bold" id="succ-notice-specific"></p>
+        <!-- 下一站連動卡片：2/27–28 青年遊學營 -->
+        <div id="next-event-card" class="bg-[#eaf3f7] border-2 border-[#1e5f74] rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-lg sm:text-xl font-bold text-[#144352]">🚀 下一站：先天 vs. 瑞周天曉青年遊學營</h3>
+            <span class="bg-[#1e5f74] text-white text-xs font-bold px-2.5 py-1 rounded-full">2/27–28</span>
+          </div>
+          <p class="text-sm sm:text-base text-[#222a2f]">
+            十組功能分工交流，一起探索 AI 時代、道務開拓與青年成全！
+          </p>
+          <a id="next-event-link" href="https://catlucy2001-star.github.io/youth-2027/" target="_blank"
+            class="block text-center w-full bg-[#1e5f74] hover:bg-[#144352] text-white font-bold text-lg py-3 px-4 rounded-xl shadow transition">
+            前往報名 2/27–28 青年遊學營 →
+          </a>
         </div>
 
-        <!-- 退費與取消規則提醒卡（與試算表 A13:C13 自動同步） -->
-        <div class="bg-[#FEF2F2] border-2 border-[#F87171] rounded-2xl p-5 space-y-1.5">
-          <h3 class="text-lg sm:text-xl font-bold text-[#B91C1C] flex items-center gap-2">
+        <!-- 專屬分齡行前通知卡 -->
+        <div class="bg-[#f2f7f1] border border-[#c3d9bf] rounded-2xl p-5 space-y-2">
+          <h3 class="text-xl font-bold text-[#1c6b47]">🎒 專屬行前報到提醒</h3>
+          <p class="text-[#222a2f]" id="succ-notice-common"></p>
+          <p class="text-[#1c6b47] font-bold" id="succ-notice-specific"></p>
+        </div>
+
+        <!-- 退費與取消規則提醒卡 -->
+        <div class="bg-[#fef2f2] border-2 border-[#f87171] rounded-2xl p-5 space-y-1.5">
+          <h3 class="text-lg sm:text-xl font-bold text-[#b91c1c] flex items-center gap-2">
             ⚠️ <span id="succ-refund-title">活動前 7 日內（含當日）恕不退費</span>
           </h3>
-          <p class="text-base text-[#7F1D1D]" id="succ-refund-desc">
+          <p class="text-base text-[#7f1d1d]" id="succ-refund-desc">
             由於營隊保險、餐點與物資皆已提前籌辦，活動前一週內取消恕不予退費（特殊不可抗力或因病請洽各區窗口專案處理），懇請見諒。
           </p>
         </div>
 
-        <!-- 貼心按鈕：繼續新增同家庭成員 -->
+        <!-- 繼續新增同家庭成員 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
           <button type="button" onclick="continueSameFamily()"
-            class="bg-[#D98A2B] hover:bg-[#C2781F] text-white font-bold text-lg py-4 px-4 rounded-2xl shadow transition">
+            class="bg-[#d9822b] hover:bg-[#b86a1e] text-white font-bold text-lg py-4 px-4 rounded-2xl shadow transition">
             ＋ 繼續為同家庭成員報名
           </button>
           <button type="button" onclick="switchTab('query')"
-            class="bg-white hover:bg-[#F5EFE6] text-[#4A3728] border-2 border-[#C7B49B] font-bold text-lg py-4 px-4 rounded-2xl transition">
+            class="bg-white hover:bg-[#f6f3ec] text-[#144352] border-2 border-[#c9c1b2] font-bold text-lg py-4 px-4 rounded-2xl transition">
             🔍 查看全家人報名狀態
           </button>
         </div>
@@ -310,25 +401,25 @@
 
     <!-- ================= 分頁 2：報名與分組查詢 ================= -->
     <section id="section-query" class="hidden space-y-6">
-      <div class="card-warm p-6 space-y-4">
-        <h2 class="text-2xl font-serif-tc font-bold text-[#4A3728]">🔍 家庭報名、分組與入場 QR 碼查詢</h2>
-        <p class="text-[#6B5B4D]">輸入任一位家人姓名（或家庭代表人）及聯絡手機末三碼，即可一次查看全家人狀態（身分證與生日已嚴格隱藏保護）。</p>
+      <div class="card-series p-6 space-y-4">
+        <h2 class="text-2xl font-bold text-[#144352]">🔍 家庭報名、分組與入場 QR 碼查詢</h2>
+        <p class="text-[#5d6a72]">輸入任一位家人姓名（或家庭代表人）及聯絡手機末三碼，即可一次查看全家人狀態（身分證與生日已嚴格隱藏保護）。</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block font-bold mb-1">學員或家庭代表人姓名</label>
+            <label class="block font-bold mb-1 text-[#144352]">學員或家庭代表人姓名</label>
             <input type="text" id="query-name" placeholder="請輸入姓名"
-              class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+              class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3" />
           </div>
           <div>
-            <label class="block font-bold mb-1">聯絡手機末三碼</label>
+            <label class="block font-bold mb-1 text-[#144352]">聯絡手機末三碼</label>
             <input type="tel" id="query-phone3" maxlength="3" placeholder="例如：678"
-              class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3" />
+              class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3" />
           </div>
         </div>
 
         <button type="button" onclick="handleQuery()" id="query-btn"
-          class="w-full bg-[#5C7457] hover:bg-[#4A5F46] text-white font-bold text-xl py-3.5 rounded-2xl shadow transition">
+          class="w-full bg-[#1e5f74] hover:bg-[#144352] text-white font-bold text-xl py-3.5 rounded-2xl shadow transition">
           立即查詢全家人資料
         </button>
       </div>
@@ -340,85 +431,78 @@
     <!-- ================= 分頁 3：工作人員現場報到戰情室 ================= -->
     <section id="section-staff" class="hidden space-y-6">
       <!-- 通行碼登入框 -->
-      <div id="staff-login-box" class="card-warm p-6 sm:p-8 max-w-md mx-auto text-center space-y-4">
-        <h2 class="text-2xl font-bold text-[#4A3728]">🔐 工作人員報到專區</h2>
-        <p class="text-[#6B5B4D]">請輸入工作人員報到通行碼以進入戰情看板與掃碼系統</p>
+      <div id="staff-login-box" class="card-series p-6 sm:p-8 max-w-md mx-auto text-center space-y-4">
+        <h2 class="text-2xl font-bold text-[#144352]">🔐 工作人員報到專區</h2>
+        <p class="text-[#5d6a72]">請輸入工作人員報到通行碼以進入戰情看板與掃碼系統</p>
         <input type="password" id="staff-passcode" placeholder="請輸入通行碼"
-          class="w-full rounded-xl border border-[#D4C5B0] px-4 py-3 text-center text-xl tracking-widest" />
+          class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3 text-center text-xl tracking-widest" />
         <button type="button" onclick="loginStaff()"
-          class="w-full bg-[#5C7457] text-white font-bold text-xl py-3.5 rounded-2xl shadow">
+          class="w-full bg-[#1e5f74] hover:bg-[#144352] text-white font-bold text-xl py-3.5 rounded-2xl shadow">
           解鎖進入報到系統
         </button>
       </div>
 
-      <!-- 戰情儀表板主畫面（驗證通過後顯示） -->
+      <!-- 戰情儀表板主畫面 -->
       <div id="staff-dashboard" class="hidden space-y-6">
-        <!-- 日期模式切換器 -->
-        <div class="card-warm p-4 space-y-3">
+        <div class="card-series p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-lg text-[#4A3728]">📅 選擇報到／打卡日期模式：</span>
-            <button type="button" onclick="refreshStaffData()" class="text-sm bg-[#EFE6D8] px-3 py-1.5 rounded-lg font-bold">
+            <span class="font-bold text-lg text-[#144352]">📅 選擇報到／打卡日期模式：</span>
+            <button type="button" onclick="refreshStaffData()" class="text-sm bg-[#eaf3f7] text-[#144352] px-3 py-1.5 rounded-lg font-bold">
               🔄 重新整理數據
             </button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button type="button" onclick="setCheckinMode('day0')" id="mode-day0"
-              class="mode-btn py-3 px-3 rounded-xl font-bold border border-[#D4C5B0] bg-white">
+              class="mode-btn py-3 px-3 rounded-xl font-bold border border-[#c9c1b2] bg-white">
               🛠️ 1/22(五) 場布志工打卡
             </button>
             <button type="button" onclick="setCheckinMode('day1')" id="mode-day1"
-              class="mode-btn py-3 px-3 rounded-xl font-bold border-2 border-[#5C7457] bg-[#5C7457] text-white">
+              class="mode-btn py-3 px-3 rounded-xl font-bold border-2 border-[#1e5f74] bg-[#1e5f74] text-white">
               ☀️ 1/23(六) 第一天報到
             </button>
             <button type="button" onclick="setCheckinMode('day2')" id="mode-day2"
-              class="mode-btn py-3 px-3 rounded-xl font-bold border border-[#D4C5B0] bg-white">
+              class="mode-btn py-3 px-3 rounded-xl font-bold border border-[#c9c1b2] bg-white">
               🌤️ 1/24(日) 第二天報到
             </button>
           </div>
         </div>
 
-        <!-- 頂部總報到率大看板 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="staff-summary-cards"></div>
 
-        <!-- 各班獨立實到比例小框框 -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xl font-bold text-[#4A3728]">📊 各班／各組實到比例（點擊框框篩選名單）</h3>
-            <button type="button" onclick="filterByGroup('ALL')" class="text-sm text-[#5C7457] font-bold underline">顯示全部</button>
+            <h3 class="text-xl font-bold text-[#144352]">📊 各班／各組實到比例（點擊框框篩選名單）</h3>
+            <button type="button" onclick="filterByGroup('ALL')" class="text-sm text-[#1e5f74] font-bold underline">顯示全部</button>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="group-boxes-grid"></div>
         </div>
 
-        <!-- 掃描 QR Code 與搜尋報到區 -->
-        <div class="card-warm p-5 space-y-4">
+        <div class="card-series p-5 space-y-4">
           <div class="flex flex-wrap gap-3">
             <button type="button" onclick="toggleQrScanner()" id="qr-scan-toggle-btn"
-              class="flex-1 bg-[#D98A2B] hover:bg-[#C2781F] text-white font-bold text-lg py-3 px-4 rounded-xl shadow">
+              class="flex-1 bg-[#d9822b] hover:bg-[#b86a1e] text-white font-bold text-lg py-3 px-4 rounded-xl shadow">
               📷 開啟相機掃描報到 QR Code
             </button>
           </div>
 
-          <!-- 相機掃描畫面容器 -->
-          <div id="qr-reader-container" class="hidden border-2 border-[#D98A2B] rounded-xl overflow-hidden bg-black">
+          <div id="qr-reader-container" class="hidden border-2 border-[#d9822b] rounded-xl overflow-hidden bg-black">
             <div id="qr-reader" class="w-full"></div>
             <button type="button" onclick="stopQrScanner()" class="w-full bg-red-600 text-white py-2.5 font-bold">
               關閉相機
             </button>
           </div>
 
-          <!-- 搜尋與已到/未到篩選 -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input type="text" id="staff-search" oninput="renderStaffList()" placeholder="🔍 搜姓名、家庭代表、編號、小隊..."
-              class="sm:col-span-2 rounded-xl border border-[#D4C5B0] px-4 py-3" />
+              class="sm:col-span-2 rounded-xl border border-[#c9c1b2] px-4 py-3" />
             <select id="staff-status-filter" onchange="renderStaffList()"
-              class="rounded-xl border border-[#D4C5B0] px-4 py-3 bg-white font-bold">
+              class="rounded-xl border border-[#c9c1b2] px-4 py-3 bg-white font-bold">
               <option value="ALL">全部名單</option>
               <option value="UNCHECKED">⏳ 只看未報到</option>
               <option value="CHECKED">✅ 只看已報到</option>
             </select>
           </div>
 
-          <!-- 名單列表 -->
           <div id="staff-member-list" class="space-y-3 pt-2"></div>
         </div>
       </div>
@@ -426,32 +510,62 @@
 
   </main>
 
-  <footer class="text-center py-6 text-sm text-[#8C7A6B]">
-    2027 百孝經冬令營籌備團隊 ｜ 資料全程加密保護
+  <!-- DM 放大燈箱 -->
+  <div id="dm-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onclick="closeDmModal()">
+    <img id="dm-modal-img" src="" alt="DM 放大預覽" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl" />
+  </div>
+
+  <footer class="text-center py-6 px-4 text-sm text-[#5d6a72] space-y-1">
+    <div>116年冬令營｜勇闖聖賢橋之五力全開 ・ 瑞周天曉青年工作小組</div>
+    <div>
+      <a href="https://catlucy2001-star.github.io/youth-2027/" target="_blank" class="text-[#1e5f74] underline font-medium">2/27–28 青年遊學營報名</a>
+      ｜
+      <a href="https://catlucy2001-star.github.io/youth-2027/checkin.html" target="_blank" class="text-[#1e5f74] underline font-medium">2/28 自助報到</a>
+    </div>
   </footer>
 
   <script>
-    // ==========================================
-    // 系統設定常數（未來複製到 2027 夏令營只需改這裡與試算表設定頁）
-    // ==========================================
     const API_URL = "https://script.google.com/macros/s/AKfycbxBKW4RxCfCBpLem-TxRjeV5vEJKd3ieIwwEmPzEtJfWAy-C8d2miy4w0DU1PuzolQQ/exec";
+    const YOUTH_CAMP_URL = "https://catlucy2001-star.github.io/youth-2027/";
 
     const STUDENT_GROUPS = ["幼幼", "國小-小初", "國小-小高", "學青（國高中大專）", "社青"];
-    const STAFF_GROUPS = ["點傳師", "助理", "執秘", "班長", "副班長", "人事", "文宣", "大事紀", "服務", "活動", "總務", "機動", "待人事安排"];
+    const STAFF_GROUPS = ["待人事安排", "點傳師", "助理", "執秘", "班長", "副班長", "人事", "文宣", "大事紀", "服務", "活動", "總務", "機動"];
 
     let staffPasscode = "";
     let allParticipants = [];
-    let currentCheckinMode = "day1"; // 'day0' | 'day1' | 'day2'
+    let currentCheckinMode = "day1";
     let selectedGroupFilter = "ALL";
     let html5QrCode = null;
     let refundTitleText = "活動前 7 日內（含當日）恕不退費";
     let refundDescText = "由於營隊保險、餐點與物資皆已提前籌辦，活動前一週內取消恕不予退費（特殊不可抗力或因病請洽各區窗口專案處理），懇請見諒。";
 
-    // 初始化
     window.addEventListener("DOMContentLoaded", () => {
       setRole("學員");
       loadPublicConfig();
     });
+
+    // 摺疊式 DM 開關
+    function toggleDmDrawer() {
+      const body = document.getElementById("dm-drawer-body");
+      const arrow = document.getElementById("dm-arrow");
+      const isHidden = body.classList.contains("hidden");
+      if (isHidden) {
+        body.classList.remove("hidden");
+        arrow.textContent = "▲ 點擊收合";
+      } else {
+        body.classList.add("hidden");
+        arrow.textContent = "▼ 點擊展開";
+      }
+    }
+
+    function openDmModal(src) {
+      document.getElementById("dm-modal-img").src = src;
+      document.getElementById("dm-modal").classList.remove("hidden");
+    }
+
+    function closeDmModal() {
+      document.getElementById("dm-modal").classList.add("hidden");
+    }
 
     async function loadPublicConfig() {
       try {
@@ -459,10 +573,6 @@
         const json = await res.json();
         if (json.status === "success") {
           const cfg = json.data || json.config || {};
-          if (cfg["營隊名稱"]) {
-            document.getElementById("camp-title").textContent = cfg["營隊名稱"];
-            document.title = `${cfg["營隊名稱"]} — 報名與報到系統`;
-          }
           if (cfg["退費與取消規則"]) {
             refundTitleText = cfg["退費與取消規則"];
             document.getElementById("succ-refund-title").textContent = refundTitleText;
@@ -477,19 +587,19 @@
       }
     }
 
-    // 切換三大主分頁
     function switchTab(tab) {
       ["register", "query", "staff"].forEach(t => {
         document.getElementById(`section-${t}`).classList.add("hidden");
-        const btn = document.getElementById(`tab-btn-${t}`);
-        btn.className = "tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-white text-[#5C4938] border border-[#D8CBB8]";
+        document.getElementById(`tab-btn-${t}`).className =
+          "tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-white text-[#144352] border border-[#dfd8ca]";
       });
       document.getElementById(`section-${tab}`).classList.remove("hidden");
-      document.getElementById(`tab-btn-${tab}`).className = "tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-[#5C7457] text-white shadow-sm";
+      document.getElementById(`tab-btn-${tab}`).className =
+        "tab-btn py-2.5 px-2 rounded-xl font-bold text-base sm:text-lg transition bg-[#1e5f74] text-white shadow-sm";
       if (tab !== "staff") stopQrScanner();
     }
 
-    // 切換「學員」與「工作人員」動態組別選單
+    // 切換「學員」與「工作人員」（工作人員組別改為非必填，降低填寫門檻）
     function setRole(role) {
       document.getElementById("reg-role").value = role;
       const stuBtn = document.getElementById("role-student-btn");
@@ -498,21 +608,21 @@
       const label = document.getElementById("group-label");
 
       if (role === "學員") {
-        stuBtn.className = "py-3 rounded-xl font-bold border-2 border-[#5C7457] bg-[#5C7457] text-white";
-        stfBtn.className = "py-3 rounded-xl font-bold border-2 border-[#D4C5B0] bg-white text-[#5C4938]";
+        stuBtn.className = "py-3 rounded-xl font-bold border-2 border-[#1e5f74] bg-[#1e5f74] text-white";
+        stfBtn.className = "py-3 rounded-xl font-bold border-2 border-[#c9c1b2] bg-white text-[#144352]";
         label.innerHTML = '營隊組別 <span class="text-red-600">*</span>';
+        select.required = true;
         select.innerHTML = '<option value="">請選擇營隊組別...</option>' +
           STUDENT_GROUPS.map(g => `<option value="${g}">${g}</option>`).join("");
       } else {
-        stfBtn.className = "py-3 rounded-xl font-bold border-2 border-[#5C7457] bg-[#5C7457] text-white";
-        stuBtn.className = "py-3 rounded-xl font-bold border-2 border-[#D4C5B0] bg-white text-[#5C4938]";
-        label.innerHTML = '工作人員組別（13組） <span class="text-red-600">*</span>';
-        select.innerHTML = '<option value="">請選擇工作組別...</option>' +
-          STAFF_GROUPS.map(g => `<option value="${g}">${g}</option>`).join("");
+        stfBtn.className = "py-3 rounded-xl font-bold border-2 border-[#1e5f74] bg-[#1e5f74] text-white";
+        stuBtn.className = "py-3 rounded-xl font-bold border-2 border-[#c9c1b2] bg-white text-[#144352]";
+        label.innerHTML = '工作人員組別（選填）';
+        select.required = false;
+        select.innerHTML = STAFF_GROUPS.map(g => `<option value="${g}">${g}</option>`).join("");
       }
     }
 
-    // 送出報名表單
     async function handleRegisterSubmit(e) {
       e.preventDefault();
       const idVal = document.getElementById("reg-idNumber").value.trim().toUpperCase();
@@ -525,14 +635,25 @@
       btn.disabled = true;
       btn.textContent = "⏳ 資料加密傳送中，請稍候...";
 
+      const youthInterest = document.getElementById("reg-youthInterest").checked;
+      let medicalNoteVal = document.getElementById("reg-medicalNote").value.trim() || "無";
+      if (youthInterest) {
+        medicalNoteVal = (medicalNoteVal === "無" ? "" : medicalNoteVal + "｜") + "★有意願參加2/28青年遊學營";
+      }
+
+      const regName = document.getElementById("reg-name").value.trim();
+      const regRegion = document.getElementById("reg-region").value;
+      const regRole = document.getElementById("reg-role").value;
+      const regGroup = document.getElementById("reg-group").value || (regRole === "工作人員" ? "待人事安排" : "");
+
       const payload = {
         action: "register",
         data: {
           familyRep: document.getElementById("reg-familyRep").value.trim(),
-          region: document.getElementById("reg-region").value,
-          role: document.getElementById("reg-role").value,
-          group: document.getElementById("reg-group").value,
-          name: document.getElementById("reg-name").value.trim(),
+          region: regRegion,
+          role: regRole,
+          group: regGroup,
+          name: regName,
           gender: document.getElementById("reg-gender").value,
           grade: document.getElementById("reg-grade").value.trim(),
           birthday: document.getElementById("reg-birthday").value,
@@ -542,7 +663,7 @@
           referrerName: document.getElementById("reg-referrerName").value.trim(),
           referrerPhone: document.getElementById("reg-referrerPhone").value.trim(),
           allergy: document.getElementById("reg-allergy").value.trim() || "無",
-          medicalNote: document.getElementById("reg-medicalNote").value.trim() || "無"
+          medicalNote: medicalNoteVal
         }
       };
 
@@ -563,7 +684,10 @@
           document.getElementById("succ-notice-common").textContent = d.notice.common;
           document.getElementById("succ-notice-specific").textContent = d.notice.specific;
 
-          // 若後端一併回傳最新退費規則則同步更新
+          // 設定下一站青年遊學營連動連結
+          const nextLink = document.getElementById("next-event-link");
+          nextLink.href = `${YOUTH_CAMP_URL}?name=${encodeURIComponent(d.name)}&area=${encodeURIComponent(d.region)}`;
+
           if (d.notice && d.notice.refundTitle) {
             refundTitleText = d.notice.refundTitle;
             document.getElementById("succ-refund-title").textContent = refundTitleText;
@@ -591,7 +715,6 @@
       }
     }
 
-    // 貼心功能：繼續為同家庭成員報名（保留家庭代表、區域、家長聯絡人、介紹人）
     function continueSameFamily() {
       document.getElementById("reg-name").value = "";
       document.getElementById("reg-gender").value = "";
@@ -600,6 +723,7 @@
       document.getElementById("reg-idNumber").value = "";
       document.getElementById("reg-allergy").value = "無";
       document.getElementById("reg-medicalNote").value = "";
+      document.getElementById("reg-youthInterest").checked = false;
       setRole("學員");
 
       document.getElementById("register-success-card").classList.add("hidden");
@@ -607,7 +731,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // 家長自助查詢
     async function handleQuery() {
       const name = document.getElementById("query-name").value.trim();
       const phone3 = document.getElementById("query-phone3").value.trim();
@@ -626,27 +749,27 @@
         const area = document.getElementById("query-result-area");
 
         if (json.status !== "success") {
-          area.innerHTML = `<div class="card-warm p-5 text-red-700 font-bold text-center">${json.message}</div>`;
+          area.innerHTML = `<div class="card-series p-5 text-red-700 font-bold text-center">${json.message}</div>`;
           return;
         }
 
         const fam = json.data;
         let html = `
-          <div class="bg-[#FFF8EB] border-2 border-[#E5B96B] rounded-2xl p-5">
-            <h3 class="text-xl font-bold text-[#8A5A19]">👨‍👩‍👧‍👦 家庭代表人：${fam.familyRep}（共 ${fam.members.length} 位）</h3>
-            <p class="text-lg font-bold text-[#5C4326] mt-1">全家人應繳總金額（上限 2,000 元）：NT$ ${fam.familyTotalFee} 元</p>
-            <p class="text-sm text-[#7D6B5D] mt-1">※ 請向所屬區域負責人繳交報名費</p>
+          <div class="bg-[#fff8eb] border border-[#e8c27a] rounded-2xl p-5">
+            <h3 class="text-xl font-bold text-[#8a5300]">👨‍👩‍👧‍👦 家庭代表人：${fam.familyRep}（共 ${fam.members.length} 位）</h3>
+            <p class="text-lg font-bold text-[#4a3721] mt-1">全家人應繳總金額（上限 2,000 元）：NT$ ${fam.familyTotalFee} 元</p>
+            <p class="text-sm text-[#5d6a72] mt-1">※ 請向所屬區域負責人繳交報名費</p>
           </div>
         `;
 
         fam.members.forEach((m, idx) => {
           html += `
-            <div class="card-warm p-5 space-y-4">
-              <div class="flex flex-wrap justify-between items-start gap-2 border-b border-[#EFE6D8] pb-3">
+            <div class="card-series p-5 space-y-4">
+              <div class="flex flex-wrap justify-between items-start gap-2 border-b border-[#efe9df] pb-3">
                 <div>
-                  <span class="inline-block bg-[#5C7457] text-white text-sm font-bold px-2.5 py-0.5 rounded-md">${m.regId}</span>
+                  <span class="inline-block bg-[#1e5f74] text-white text-sm font-bold px-2.5 py-0.5 rounded-md">${m.regId}</span>
                   <span class="text-xl font-bold ml-2">${m.maskedName}</span>
-                  <span class="text-base text-[#6B5B4D] ml-1">(${m.role}｜${m.group})</span>
+                  <span class="text-base text-[#5d6a72] ml-1">(${m.role}｜${m.group})</span>
                 </div>
                 <span class="px-3 py-1 rounded-full text-sm font-bold ${m.paymentStatus === '已繳費' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">
                   ${m.paymentStatus}（NT$ ${m.fee}）
@@ -655,35 +778,32 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-base">
                 <div><strong>所屬區域：</strong>${m.region}</div>
-                <div><strong>小隊編組：</strong><span class="text-[#5C7457] font-bold">${m.team}</span></div>
+                <div><strong>小隊編組：</strong><span class="text-[#1e5f74] font-bold">${m.team}</span></div>
               </div>
 
-              <div class="flex flex-col sm:flex-row items-center gap-4 bg-[#FAF6F0] p-4 rounded-xl">
+              <div class="flex flex-col sm:flex-row items-center gap-4 bg-[#f6f3ec] p-4 rounded-xl">
                 <div id="q-qr-${idx}" class="bg-white p-2 rounded-lg shadow-sm shrink-0"></div>
-                <div class="text-sm text-[#5C4326] space-y-1">
-                  <p class="font-bold text-base text-[#8A5A19]">📱 電子報到券（請截圖保存並亮給工作人員掃描）</p>
+                <div class="text-sm text-[#4a3721] space-y-1">
+                  <p class="font-bold text-base text-[#8a5300]">📱 電子報到券（請截圖保存並亮給工作人員掃描）</p>
                   <p>抵達報到台時不需自己掃碼，直接出示此畫面即可完成報到。</p>
                 </div>
               </div>
 
-              <div class="bg-[#F2F7F1] p-3.5 rounded-xl text-sm space-y-1">
-                <p class="font-bold text-[#3E6637]">🎒 行前提醒：</p>
+              <div class="bg-[#f2f7f1] p-3.5 rounded-xl text-sm space-y-1">
+                <p class="font-bold text-[#1c6b47]">🎒 行前提醒：</p>
                 <p>${m.notice.common}</p>
-                <p class="font-bold text-[#2D4F27]">${m.notice.specific}</p>
+                <p class="font-bold text-[#1c6b47]">${m.notice.specific}</p>
               </div>
             </div>
           `;
         });
 
-        // 查詢結果最下方同步顯示退費與取消規則卡片
         html += `
-          <div class="bg-[#FEF2F2] border-2 border-[#F87171] rounded-2xl p-5 space-y-1.5">
-            <h3 class="text-lg sm:text-xl font-bold text-[#B91C1C] flex items-center gap-2">
+          <div class="bg-[#fef2f2] border-2 border-[#f87171] rounded-2xl p-5 space-y-1.5">
+            <h3 class="text-lg sm:text-xl font-bold text-[#b91c1c] flex items-center gap-2">
               ⚠️ <span>${refundTitleText}</span>
             </h3>
-            <p class="text-base text-[#7F1D1D]">
-              ${refundDescText}
-            </p>
+            <p class="text-base text-[#7f1d1d]">${refundDescText}</p>
           </div>
         `;
 
@@ -734,8 +854,8 @@
       ["day0", "day1", "day2"].forEach(m => {
         const btn = document.getElementById(`mode-${m}`);
         btn.className = (m === mode)
-          ? "mode-btn py-3 px-3 rounded-xl font-bold border-2 border-[#5C7457] bg-[#5C7457] text-white"
-          : "mode-btn py-3 px-3 rounded-xl font-bold border border-[#D4C5B0] bg-white";
+          ? "mode-btn py-3 px-3 rounded-xl font-bold border-2 border-[#1e5f74] bg-[#1e5f74] text-white"
+          : "mode-btn py-3 px-3 rounded-xl font-bold border border-[#c9c1b2] bg-white";
       });
       renderStaffDashboard();
     }
@@ -756,29 +876,27 @@
       const stuPct = students.length ? Math.round((stuChecked / students.length) * 100) : 0;
       const stfPct = staffs.length ? Math.round((stfChecked / staffs.length) * 100) : 0;
 
-      // 頂部總覽卡片
       const summaryEl = document.getElementById("staff-summary-cards");
       if (currentCheckinMode === "day0") {
         summaryEl.innerHTML = `
-          <div class="card-warm p-5 sm:col-span-2 bg-[#F2F7F1]">
-            <div class="text-base font-bold text-[#5C7457]">🛠️ 1/22（五）場布志工實到率（僅計工作人員）</div>
-            <div class="text-3xl font-bold mt-1">${stfChecked} / ${staffs.length} 人 <span class="text-xl text-[#5C7457]">(${stfPct}%)</span></div>
+          <div class="card-series p-5 sm:col-span-2 bg-[#eaf3f7]">
+            <div class="text-base font-bold text-[#144352]">🛠️ 1/22（五）場布志工實到率（僅計工作人員）</div>
+            <div class="text-3xl font-bold mt-1 text-[#144352]">${stfChecked} / ${staffs.length} 人 <span class="text-xl text-[#1e5f74]">(${stfPct}%)</span></div>
           </div>
         `;
       } else {
         summaryEl.innerHTML = `
-          <div class="card-warm p-5">
-            <div class="text-base font-bold text-[#6B5B4D]">🎒 學員總報到率</div>
-            <div class="text-3xl font-bold mt-1 text-[#4A3728]">${stuChecked} / ${students.length} <span class="text-xl text-[#5C7457]">(${stuPct}%)</span></div>
+          <div class="card-series p-5">
+            <div class="text-base font-bold text-[#5d6a72]">🎒 學員總報到率</div>
+            <div class="text-3xl font-bold mt-1 text-[#144352]">${stuChecked} / ${students.length} <span class="text-xl text-[#1e5f74]">(${stuPct}%)</span></div>
           </div>
-          <div class="card-warm p-5">
-            <div class="text-base font-bold text-[#6B5B4D]">🤝 工作人員總報到率</div>
-            <div class="text-3xl font-bold mt-1 text-[#4A3728]">${stfChecked} / ${staffs.length} <span class="text-xl text-[#D98A2B]">(${stfPct}%)</span></div>
+          <div class="card-series p-5">
+            <div class="text-base font-bold text-[#5d6a72]">🤝 工作人員總報到率</div>
+            <div class="text-3xl font-bold mt-1 text-[#144352]">${stfChecked} / ${staffs.length} <span class="text-xl text-[#d9822b]">(${stfPct}%)</span></div>
           </div>
         `;
       }
 
-      // 各班獨立小框框
       const boxesEl = document.getElementById("group-boxes-grid");
       let boxesHtml = "";
 
@@ -803,13 +921,13 @@
     }
 
     function buildGroupBoxHtml(label, done, total, pct) {
-      const activeClass = selectedGroupFilter === label ? "ring-2 ring-[#5C7457] bg-[#F2F7F1]" : "";
+      const activeClass = selectedGroupFilter === label ? "ring-2 ring-[#1e5f74] bg-[#eaf3f7]" : "";
       return `
-        <div onclick="filterByGroup('${label}')" class="card-warm p-3.5 cursor-pointer hover:border-[#5C7457] transition ${activeClass}">
-          <div class="font-bold text-base truncate">${label}</div>
-          <div class="text-xl font-bold mt-1">${done} / ${total} <span class="text-sm text-[#5C7457]">(${pct}%)</span></div>
-          <div class="w-full bg-[#EFE6D8] h-2 rounded-full mt-2 overflow-hidden">
-            <div class="bg-[#5C7457] h-full" style="width:${pct}%"></div>
+        <div onclick="filterByGroup('${label}')" class="card-series p-3.5 cursor-pointer hover:border-[#1e5f74] transition ${activeClass}">
+          <div class="font-bold text-base truncate text-[#144352]">${label}</div>
+          <div class="text-xl font-bold mt-1">${done} / ${total} <span class="text-sm text-[#1e5f74]">(${pct}%)</span></div>
+          <div class="w-full bg-[#efe9df] h-2 rounded-full mt-2 overflow-hidden">
+            <div class="bg-[#1e5f74] h-full" style="width:${pct}%"></div>
           </div>
         </div>
       `;
@@ -845,7 +963,7 @@
 
       const listEl = document.getElementById("staff-member-list");
       if (!filtered.length) {
-        listEl.innerHTML = `<p class="text-center text-[#7D6B5D] py-6">目前沒有符合篩選條件的名單</p>`;
+        listEl.innerHTML = `<p class="text-center text-[#5d6a72] py-6">目前沒有符合篩選條件的名單</p>`;
         return;
       }
 
@@ -857,36 +975,36 @@
 
         const hasAlert = (p.allergy && p.allergy !== "無") || (p.medicalNote && p.medicalNote !== "無");
         const alertHtml = hasAlert
-          ? `<div class="text-sm bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-lg mt-1">⚠️ 過敏：${p.allergy} ｜ 用藥/注意：${p.medicalNote}</div>`
+          ? `<div class="text-sm bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-lg mt-1">⚠️ 過敏：${p.allergy} ｜ 備註/注意：${p.medicalNote}</div>`
           : "";
 
         const actionBtns = currentCheckinMode === "day0"
           ? `
-            <button onclick="submitCheckin(['${p.regId}'], 'day0In')" class="px-3 py-2 rounded-xl font-bold text-sm bg-[#5C7457] text-white">場布簽到</button>
-            <button onclick="submitCheckin(['${p.regId}'], 'day0Out')" class="px-3 py-2 rounded-xl font-bold text-sm bg-[#D98A2B] text-white">場布簽退</button>
+            <button onclick="submitCheckin(['${p.regId}'], 'day0In')" class="px-3 py-2 rounded-xl font-bold text-sm bg-[#1e5f74] text-white">場布簽到</button>
+            <button onclick="submitCheckin(['${p.regId}'], 'day0Out')" class="px-3 py-2 rounded-xl font-bold text-sm bg-[#d9822b] text-white">場布簽退</button>
           `
           : `
             <button onclick="submitCheckin(['${p.regId}'], '${currentCheckinMode}In')"
-              class="px-3.5 py-2 rounded-xl font-bold text-sm ${checked ? 'bg-green-100 text-green-800' : 'bg-[#5C7457] text-white'}">
+              class="px-3.5 py-2 rounded-xl font-bold text-sm ${checked ? 'bg-green-100 text-green-800' : 'bg-[#1e5f74] text-white'}">
               ${checked ? `✅ 已到 (${timeStr})` : '單人報到'}
             </button>
             <button onclick="checkinWholeFamily('${p.familyRep}')"
-              class="px-3 py-2 rounded-xl font-bold text-sm border border-[#D98A2B] text-[#9A5B13] hover:bg-[#FFF8EB]">
+              class="px-3 py-2 rounded-xl font-bold text-sm border border-[#d9822b] text-[#8a5300] hover:bg-[#fff8eb]">
               👨‍👩‍👧‍👦 全家報到
             </button>
           `;
 
         return `
-          <div class="border border-[#E6DCCD] rounded-xl p-4 bg-[#FAF6F0]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="border border-[#dfd8ca] rounded-xl p-4 bg-[#faf8f4] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="font-bold text-sm px-2 py-0.5 rounded bg-[#EFE6D8]">${p.regId}</span>
+                <span class="font-bold text-sm px-2 py-0.5 rounded bg-[#eaf3f7] text-[#144352]">${p.regId}</span>
                 <span class="font-bold text-lg">${p.name}</span>
-                <span class="text-xs font-bold px-2 py-0.5 rounded-full ${p.role === '工作人員' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full ${p.role === '工作人員' ? 'bg-amber-100 text-amber-800' : 'bg-cyan-100 text-cyan-800'}">
                   ${p.role}｜${p.group}
                 </span>
               </div>
-              <div class="text-sm text-[#6B5B4D] mt-1">
+              <div class="text-sm text-[#5d6a72] mt-1">
                 家庭代表：${p.familyRep} ｜ 區域：${p.region} ｜ 小隊：${p.team || '未編組'} ｜ 繳費：${p.paymentStatus}
               </div>
               ${alertHtml}
@@ -928,7 +1046,6 @@
       }
     }
 
-    // 相機掃描 QR Code
     function toggleQrScanner() {
       const container = document.getElementById("qr-reader-container");
       if (!container.classList.contains("hidden")) {
