@@ -125,14 +125,14 @@
           <span id="dm-arrow" class="text-[#d9822b] text-sm font-bold transition-transform">▼ 點擊展開</span>
         </button>
         <div id="dm-drawer-body" class="hidden border-t border-[#dfd8ca] p-4 bg-[#faf8f4] text-center space-y-2">
-          <!-- TODO: 等 DM 圖檔完成後，放進同資料夾並命名為 dm-winter-2027.jpg 即可自動顯示 -->
+          <!-- 海報圖片（檔名需為 poster.jpg 並與 index.html 放同資料夾） -->
           <img src="./poster.jpg" alt="116年冬令營活動 DM"
             class="w-full max-w-xl mx-auto rounded-xl shadow-sm border border-[#dfd8ca] cursor-zoom-in"
             onclick="openDmModal(this.src)"
             onerror="this.style.display='none'; document.getElementById('dm-placeholder').classList.remove('hidden');" />
           <div id="dm-placeholder" class="hidden py-10 px-4 border-2 border-dashed border-[#dfd8ca] rounded-xl text-[#5d6a72]">
             <p class="font-bold text-lg text-[#144352]">活動 DM 籌備中，即將上線！</p>
-            <p class="text-sm mt-1">（管理員提醒：將海報圖檔上傳並命名為 <code>dm-winter-2027.jpg</code> 即可顯示於此處）</p>
+            <p class="text-sm mt-1">（管理員提醒：將海報圖檔上傳並命名為 <code>poster.jpg</code> 即可顯示於此處）</p>
           </div>
           <p class="text-xs text-[#5d6a72]">點擊圖片可放大檢視細節</p>
         </div>
@@ -293,7 +293,9 @@
               <label class="block font-bold mb-1.5 text-[#144352]">介紹人電話 <span class="text-sm font-normal text-[#5d6a72]">（選填）</span></label>
               <input type="tel" id="reg-referrerPhone" placeholder="請輸入引薦人電話，無則免填"
                 class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3" />
-            </div>          
+            </div>
+          </div>
+
           <div>
             <label class="block font-bold mb-1.5 text-[#144352]">飲食與環境過敏原 <span class="text-red-600">*</span></label>
             <input type="text" id="reg-allergy" required value="無" placeholder="無則填「無」，若有花生、堅果、芒果、蠶豆症請註明"
@@ -554,6 +556,26 @@
       loadPublicConfig();
     });
 
+    // 自動帶入家庭代表人姓名
+    function copyRepName(checkbox) {
+      copyRepNameTo(checkbox, "reg-name");
+    }
+
+    function copyRepNameTo(checkbox, targetId) {
+      const repName = document.getElementById("reg-familyRep").value.trim();
+      const targetInput = document.getElementById(targetId);
+      if (checkbox.checked) {
+        if (!repName) {
+          alert("請先在上方填寫「家庭代表人姓名」喔！");
+          checkbox.checked = false;
+          return;
+        }
+        targetInput.value = repName;
+      } else {
+        targetInput.value = "";
+      }
+    }
+
     // 摺疊式 DM 開關
     function toggleDmDrawer() {
       const body = document.getElementById("dm-drawer-body");
@@ -727,6 +749,7 @@
 
     function continueSameFamily() {
       document.getElementById("reg-name").value = "";
+      document.getElementById("same-as-rep").checked = false;
       document.getElementById("reg-gender").value = "";
       document.getElementById("reg-grade").value = "";
       document.getElementById("reg-birthday").value = "";
