@@ -541,7 +541,7 @@
     const YOUTH_CAMP_URL = "https://catlucy2001-star.github.io/youth-2027/";
 
     const STUDENT_GROUPS = ["幼幼", "國小-小初", "國小-小高", "學青（國高中大專）", "社青"];
-    const STAFF_GROUPS = ["待人事安排", "點傳師", "助理", "執秘", "班長", "副班長", "人事", "文宣", "大事紀", "服務", "活動", "總務", "機動"];
+    const STAFF_GROUPS = ["待安排", "點傳師", "助理", "執秘", "班長", "副班長", "人事", "文宣", "大事紀", "服務", "活動", "總務", "機動"];
 
     let staffPasscode = "";
     let allParticipants = [];
@@ -676,7 +676,7 @@
       const regName = document.getElementById("reg-name").value.trim();
       const regRegion = document.getElementById("reg-region").value;
       const regRole = document.getElementById("reg-role").value;
-      const regGroup = document.getElementById("reg-group").value || (regRole === "工作人員" ? "待人事安排" : "");
+      const regGroup = document.getElementById("reg-group").value || (regRole === "工作人員" ? "待安排" : "");
 
       const payload = {
         action: "register",
