@@ -251,8 +251,13 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block font-bold mb-1.5 text-[#144352]">出生年月日（團保必填） <span class="text-red-600">*</span></label>
-              <input type="date" id="reg-birthday" required
+              <input type="text" id="reg-birthday" required maxlength="10"
+                inputmode="numeric"
+                placeholder="例如：1985/05/20"
+                pattern="\d{4}[/\-]\d{2}[/\-]\d{2}"
+                title="請輸入 4 碼西元年/月/日，例如 1985/05/20"
                 class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3 bg-white" />
+              <p class="text-sm text-[#5d6a72] mt-1">請輸入西元年，格式如：1985/05/20</p>
             </div>
             <div>
               <label class="block font-bold mb-1.5 text-[#144352]">身分證字號（團保必填） <span class="text-red-600">*</span></label>
