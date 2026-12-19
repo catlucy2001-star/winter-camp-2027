@@ -723,7 +723,7 @@
 
           // 設定下一站青年遊學營連動連結
           const nextLink = document.getElementById("next-event-link");
-          nextLink.href = `${YOUTH_CAMP_URL}?name=${encodeURIComponent(d.name)}&area=${encodeURIComponent(d.region)}`;
+          nextLink.href = `${YOUTH_CAMP_URL}?name=${encodeURIComponent(d.name)}&area=${encodeURIComponent(d.region)}&from=winter`;
 
           if (d.notice && d.notice.refundTitle) {
             refundTitleText = d.notice.refundTitle;
