@@ -631,6 +631,11 @@
             refundDescText = cfg["退費與取消規則_詳細說明"];
             document.getElementById("succ-refund-desc").textContent = refundDescText;
           }
+          // ★ 顯示目前報名人數
+          if (json.stats && typeof json.stats.registeredCount === "number") {
+            document.getElementById("reg-count-num").textContent = json.stats.registeredCount;
+            document.getElementById("reg-count-badge").classList.remove("hidden");
+          }
         }
       } catch (e) {
         console.warn("讀取設定略過", e);
