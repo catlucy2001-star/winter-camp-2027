@@ -1146,6 +1146,34 @@
         html5QrCode = null;
       }
     }
+
+    function addFamilyMember(repName, repArea) {
+      // 1. 切換回「線上報名」分頁
+      if (typeof switchTab === 'function') {
+        switchTab('register');
+      } else {
+        document.querySelector('[data-tab="register"], #tab-register, #btn-tab-register')?.click();
+      }
+
+      // 2. 自動代入家庭代表人並上鎖防誤改
+      const repInput = document.getElementById('familyRep') || document.querySelector('input[name="familyRep"]');
+      if (repInput && repName) {
+        repInput.value = repName;
+        repInput.readOnly = true;
+        repInput.style.backgroundColor = '#fff8eb';
+      }
+
+      // 3. 順便帶入所屬區域（如果表單有對應欄位）
+      const areaSelect = document.getElementById('area') || document.querySelector('select[name="area"]');
+      if (areaSelect && repArea) {
+        areaSelect.value = repArea;
+      }
+
+      // 4. 滑動回頂端並聚焦到姓名欄位
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const nameInput = document.getElementById('name') || document.querySelector('input[name="name"]');
+      if (nameInput) nameInput.focus();
+    }
   </script>
 </body>
 </html>
