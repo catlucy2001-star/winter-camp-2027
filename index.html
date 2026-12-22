@@ -818,7 +818,7 @@
               <p class="text-sm text-[#5d6a72] mt-1">※ 請向所屬區域負責人繳交報名費</p>
             </div>
             <button type="button"
-              onclick="addFamilyMember('${String(fam.familyRep || '').replace(/'/g, "\\'")}', '${String(fam.members?.[0]?.area || '').replace(/'/g, "\\'")}')"
+              onclick="addFamilyMember('${String(fam.familyRep || '').replace(/'/g, "\\'")}', '${String(fam.members?.[0]?.region || '').replace(/'/g, "\\'")}')"
               class="shrink-0 bg-[#1d6373] hover:bg-[#154c59] text-white font-bold px-5 py-3 rounded-xl shadow-sm transition cursor-pointer">
               ➕ 幫家人報名
             </button>
