@@ -1147,7 +1147,7 @@
       }
     }
 
-    function addFamilyMember(repName, repArea) {
+    function addFamilyMember(repName, repRegion) {
       // 1. 切換回「線上報名」分頁
       if (typeof switchTab === 'function') {
         switchTab('register');
@@ -1155,7 +1155,7 @@
         document.querySelector('[data-tab="register"], #tab-register, #btn-tab-register')?.click();
       }
 
-      // 2. 自動代入家庭代表人並上鎖防誤改（已對準 id="reg-familyRep"）
+      // 2. 自動代入家庭代表人並上鎖防誤改
       const repInput = document.getElementById('reg-familyRep');
       if (repInput && repName) {
         repInput.value = repName;
@@ -1163,10 +1163,11 @@
         repInput.style.backgroundColor = '#fff8eb';
       }
 
-      // 3. 順便帶入所屬區域（如果表單有對應欄位）
-      const areaSelect = document.getElementById('reg-area') || document.getElementById('area');
-      if (areaSelect && repArea) {
-        areaSelect.value = repArea;
+      // 3. 自動代入所屬區域（已對準 id="reg-region"）
+      const regionSelect = document.getElementById('reg-region');
+      if (regionSelect && repRegion) {
+        regionSelect.value = repRegion;
+        regionSelect.style.backgroundColor = '#fff8eb';
       }
 
       // 4. 滑動回頂端並聚焦到姓名欄位
