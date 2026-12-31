@@ -188,23 +188,6 @@
 
             <div>
               <label class="block font-bold mb-1.5 text-[#144352]">所屬區域 <span class="text-red-600">*</span></label>
-              <select id="reg-region" required
-                class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3 bg-white focus:outline-none focus:border-[#1e5f74]">
-                <option value="">請選擇所屬區域...</option>
-                <option value="雙溪">雙溪</option>
-                <option value="松山">松山</option>
-                <option value="萬華">萬華</option>
-                <option value="士林">士林</option>
-                <option value="樹林">樹林</option>
-                <option value="板橋">板橋</option>
-                <option value="三重">三重</option>
-                <option value="新店">新店</option>
-                <option value="林口">林口</option>
-                <option value="中南區">中南區</option>
-                <option value="其他">其他</option>
-              </select>
-              <div>
-              <label class="block font-bold mb-1.5 text-[#144352]">所屬區域 <span class="text-red-600">*</span></label>
               <select id="reg-region" required onchange="toggleOtherRegion()"
                 class="w-full rounded-xl border border-[#c9c1b2] px-4 py-3 bg-white focus:outline-none focus:border-[#1e5f74]">
                 <option value="">請選擇所屬區域...</option>
@@ -220,10 +203,9 @@
                 <option value="中南區">中南區</option>
                 <option value="其他">其他</option>
               </select>
-              <!-- ★ 新增：選「其他」時才顯示的自填欄位 -->
+              <!-- ★ 選「其他」時才顯示的自填欄位 -->
               <input type="text" id="reg-region-other" placeholder="請填寫所屬區域（例如：桃園、新竹、國外）"
                 class="hidden mt-2 w-full rounded-xl border border-[#c9c1b2] px-4 py-3 focus:outline-none focus:border-[#1e5f74]" />
-            </div>
             </div>
           </div>
 
@@ -580,7 +562,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbxBKW4RxCfCBpLem-TxRjeV5vEJKd3ieIwwEmPzEtJfWAy-C8d2miy4w0DU1PuzolQQ/exec";
     const YOUTH_CAMP_URL = "https://catlucy2001-star.github.io/youth-2027/";
 
-  const STUDENT_GROUPS = ["幼幼（一年級以下）", "國小（二至六年級）", "學青（國高中大專）", "社青"];
+    const STUDENT_GROUPS = ["幼幼（一年級以下）", "國小（二至六年級）", "學青（國高中大專）", "社青"];
     const STAFF_GROUPS = ["待安排", "點傳師", "助理", "執秘", "班長", "副班長", "人事", "文宣", "大事紀", "服務", "活動", "總務", "機動"];
 
     let staffPasscode = "";
@@ -595,6 +577,21 @@
       setRole("學員");
       loadPublicConfig();
     });
+
+    // 切換「其他」區域自填欄位
+    function toggleOtherRegion() {
+      const regionSelect = document.getElementById("reg-region");
+      const otherInput = document.getElementById("reg-region-other");
+      if (regionSelect.value === "其他") {
+        otherInput.classList.remove("hidden");
+        otherInput.required = true;
+        otherInput.focus();
+      } else {
+        otherInput.classList.add("hidden");
+        otherInput.required = false;
+        otherInput.value = "";
+      }
+    }
 
     // 自動帶入家庭代表人姓名
     function copyRepName(checkbox) {
@@ -719,7 +716,19 @@
       }
 
       const regName = document.getElementById("reg-name").value.trim();
-      const regRegion = document.getElementById("reg-region").value;
+      let regRegion = document.getElementById("reg-region").value;
+      if (regRegion === "其他") {
+        const otherRegion = document.getElementById("reg-region-other").value.trim();
+        if (!otherRegion) {
+          alert("請填寫「其他」的所屬區域名稱！");
+          document.getElementById("reg-region-other").focus();
+          btn.disabled = false;
+          btn.textContent = "✓ 確認送出報名，產生報到 QR Code";
+          return;
+        }
+        regRegion = `其他：${otherRegion}`;
+      }
+
       const regRole = document.getElementById("reg-role").value;
       const regGroup = document.getElementById("reg-group").value || (regRole === "工作人員" ? "待安排" : "");
 
@@ -1185,10 +1194,26 @@
         repInput.style.backgroundColor = '#fff8eb';
       }
 
-      // 3. 自動代入所屬區域（已對準 id="reg-region"）
+      // 3. 自動代入所屬區域（支援還原「其他：xxx」）
       const regionSelect = document.getElementById('reg-region');
+      const otherInput = document.getElementById('reg-region-other');
       if (regionSelect && repRegion) {
-        regionSelect.value = repRegion;
+        if (repRegion.startsWith('其他：') || repRegion.startsWith('其他:')) {
+          regionSelect.value = '其他';
+          if (otherInput) {
+            otherInput.classList.remove('hidden');
+            otherInput.required = true;
+            otherInput.value = repRegion.replace(/^其他[：:]/, '').trim();
+            otherInput.style.backgroundColor = '#fff8eb';
+          }
+        } else {
+          regionSelect.value = repRegion;
+          if (otherInput) {
+            otherInput.classList.add('hidden');
+            otherInput.required = false;
+            otherInput.value = '';
+          }
+        }
         regionSelect.style.backgroundColor = '#fff8eb';
       }
 
